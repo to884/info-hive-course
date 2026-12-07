@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>請求書は3枚。連絡すべき顧客は何社？</title>
+<style>
+:root{font-family:"Segoe UI","Yu Gothic UI",sans-serif;color:#142e43;background:#edf3f5;font-size:16px;line-height:1.7}
+*{box-sizing:border-box}body{margin:0}header{background:#173747;color:white;padding:clamp(1.6rem,6vw,5rem) max(calc((100vw - 62rem)/2),5vw) 2.4rem}
+h1{font-size:clamp(1.8rem,4.2vw,3.25rem);line-height:1.25;margin:.45rem 0 1rem}h2{font-size:1.4rem;margin:0 0 .8rem}p{margin:.6rem 0}
+main{max-width:64rem;margin:1.4rem auto;padding:0 1rem 3rem}section,details{background:white;border:1px solid #cfdbdf;border-radius:.7rem;margin:1rem 0;padding:clamp(1rem,3vw,1.9rem)}
+table{border-collapse:collapse;width:100%;font-size:clamp(.8rem,2.4vw,1rem)}th,td{text-align:left;border-bottom:1px solid #dae2e5;padding:.5rem .25rem}th{color:#385765}
+button,select,input{font:inherit}button,select{padding:.35rem .8rem;border-radius:.35rem;border:1px solid #788e95;background:white;color:#153747}
+button{cursor:pointer}button[type=submit]{background:#00675e;color:white;border-color:#00675e;margin-top:.8rem}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #a95700;outline-offset:3px}
+fieldset{margin:.8rem 0;border:1px solid #d4e0e0;border-radius:.4rem}label{display:inline-block;margin:.25rem .8rem .25rem 0}
+.reply{border-left:3px solid #16897a;padding-left:.8rem;color:#154b49}.reply:empty{display:none}
+.routes{display:grid;gap:.3rem;margin:.8rem 0}.route{display:flex;align-items:center;gap:.5rem;max-width:21rem}.line{height:2px;flex:1;background:#117767;transform-origin:left;animation:trace .45s ease-out}
+@keyframes trace{from{transform:scaleX(0)}to{transform:scaleX(1)}}@media(prefers-reduced-motion:reduce){.line{animation:none}}
+small{color:#385765}header small{color:#c5deda}summary{cursor:pointer;font-weight:bold}
+</style>
+<header><small>請求担当者の朝会演習 · 12月3日</small><h1>請求書は3枚。<br>連絡すべき顧客は何社？</h1>
+<p>期限を過ぎた未払いの Pro 契約を探し、連絡先と件数を朝会で報告しましょう。</p></header>
+<main>
+<section><h2>朝会前の台帳</h2><p>先に連絡先を予測し、それから台帳をたどって確かめます。会社と請求条件は演習用の設定です。</p>
+<table><thead><tr><th>請求書</th><th>請求先</th><th>契約</th><th>期限</th><th>状態</th></tr></thead><tbody id="ledger"></tbody></table>
+<form id="predict"><fieldset><legend>どこへ連絡しますか？</legend><label><input type="radio" name="client" value="青葉社" required> 青葉社</label><label><input type="radio" name="client" value="白波社"> 白波社</label><label><input type="radio" name="client" value="両社"> 両社</label></fieldset><button type="submit">予測して調べる</button></form></section>
+<section id="investigate" hidden><h2 tabindex="-1">条件を決めて、請求先をたどる</h2><p id="prediction"></p>
+<p>年額 Pro と月額 Pro は、どちらも「Pro」の下位分類です。これがタクソノミーです。分類で対象を絞ったら、次は連絡の条件を定めます。業務上の関係やルールを定義するのが、この例でのオントロジーの役割です。</p>
+<label>対象とする Pro 契約 <select id="plans"><option value="all">年額と月額</option><option value="monthly">月額のみ</option></select></label>
+<label>支払期限を過ぎた <select id="rule"><option value="and">かつ</option><option value="or">または</option></select> 未払い</label>
+<p>この台帳では請求書ごとに請求先が一社あります。条件を定めたら、実際の台帳に当てはめて該当行を調べます。</p>
+<p>条件だけでは顧客名は分かりません。そこで台帳の行を読み、具体的な請求書と顧客を結ぶ知識グラフを作ります。対象の請求書を選んで、線の行き先を確かめてください。</p>
+<div id="choices"></div><div id="routes" class="routes"></div>
+<p class="reply" id="finding" aria-live="polite"></p>
+<p>最後に、何を一件と数えるかを決めます。「同じ顧客は一社と数える」という指標の定義を帳票間で共有するのが、この例でのセマンティックレイヤーの役割です。</p>
+<button id="toQuiz" type="button" disabled>条件を変えて挑戦する</button></section>
+<section id="challenge" hidden><h2 tabindex="-1">白波社も未払いだったら？</h2><p>白波社の B-01 を「未払い」に訂正したと仮定します。ほかの条件は同じです。朝会の報告を完成させましょう。</p>
+<form id="quiz"><label>連絡先 <select name="clients" required><option value="">選択</option><option>青葉社</option><option>白波社</option><option>両社</option></select></label>
+<label>顧客数 <select name="customers" required><option value="">選択</option><option>1</option><option>2</option><option>3</option></select> 社</label>
+<label>請求書数 <select name="invoices" required><option value="">選択</option><option>1</option><option>2</option><option>3</option></select> 枚</label>
+<fieldset><legend>二つの件数が違う理由は？</legend><label><input type="radio" name="why" value="same" required> 同じ請求先の請求書が複数ある</label><label><input type="radio" name="why" value="term"> 年額契約は集計から除く</label></fieldset>
+<label>今回、訂正したのは？ <select name="layer" required><option value="">選択</option><option>契約の分類</option><option>期限超過の定義</option><option>台帳の個別の事実</option><option>顧客数の集計方法</option></select></label>
+<button type="submit">報告を確認する</button></form><p class="reply" id="feedback" aria-live="polite"></p></section>
+<details><summary>この教材の根拠</summary><p>info-hive-dev の Wiki（参照記事の版 4675af4b、2026年12月7日確認）の次の箇所を参照しました。</p>
+<ul><li><a href="https://github.com/to884/info-hive-dev/blob/4675af4b5159e84b98af37c2a1d6cd734ed2ef85/wiki/concepts/タクソノミー・オントロジー・知識グラフ・セマンティックレイヤーの分担.md">タクソノミー・オントロジー・知識グラフ・セマンティックレイヤーの分担</a>の冒頭の表と「留意点」。四つの役割は記事の出典「Ontology vs Knowledge Graph vs Semantic Layer」の分類を使いました。</li><li><a href="https://github.com/to884/info-hive-dev/blob/4675af4b5159e84b98af37c2a1d6cd734ed2ef85/wiki/concepts/オントロジーと知識グラフの役割.md">オントロジーと知識グラフの役割</a>の冒頭の表と補足。請求先との関係を元の行で確かめる操作に使いました。</li></ul></details></main>
+<script>
+const bills = [
+  {id:'A-01', client:'青葉社', plan:'年額 Pro', due:'11/30', overdue:true, paid:false},
+  {id:'A-02', client:'青葉社', plan:'年額 Pro', due:'12/1', overdue:true, paid:false},
+  {id:'B-01', client:'白波社', plan:'月額 Pro', due:'12/2', overdue:true, paid:true}
+];
+const el = id => document.getElementById(id);
+for (const bill of bills) {
+  const row = el('ledger').insertRow();
+  for (const value of [bill.id,bill.client,bill.plan,bill.due,bill.paid?'支払済み':'未払い']) {
+    row.insertCell().textContent = value;
+  }
+}
+function showStep(id) {
+  el(id).hidden = false;
+  el(id).querySelector('h2').focus();
+}
+function drawSelection(items) {
+  const ids = new Set(Array.from(el('choices').querySelectorAll(':checked'), input => input.value));
+  const chosen = items.filter(bill => ids.has(bill.id));
+  el('routes').replaceChildren();
+  for (const bill of chosen) {
+    const route = document.createElement('div');
+    route.className = 'route';
+    const line = document.createElement('span');
+    line.className = 'line';
+    route.append(bill.id, line, '→ '+bill.client);
+    el('routes').append(route);
+  }
+  const count = new Set(chosen.map(bill => bill.client)).size;
+  const proper = el('rule').value === 'and' && el('plans').value === 'all';
+  const hints = [];
+  if (el('plans').value === 'monthly') hints.push('月額だけを選ぶと、年額 Pro の青葉社が漏れます。');
+  if (el('rule').value === 'or') hints.push('「または」では、支払済みの白波社も期限を過ぎているので対象になります。');
+  el('finding').textContent = hints.join(' ') +
+    ' 選択した請求書は'+chosen.length+'枚、請求先は'+count+'社です。';
+  el('toQuiz').disabled = !(proper && chosen.length === items.length);
+  if (!el('toQuiz').disabled) {
+    const predicted = new FormData(el('predict')).get('client');
+    el('finding').textContent += predicted === '青葉社' ? ' 青葉社という予測と一致しました。' : ' 予測は「'+predicted+'」でした。白波社の請求は既に支払い済みなので、連絡先は青葉社です。';
+  }
+}
+function renderRule() {
+  el('challenge').hidden = true;
+  el('quiz').reset();
+  el('feedback').textContent = '';
+  const plans = bills.filter(b => el('plans').value === 'all' || b.plan === '月額 Pro');
+  const items = plans.filter(b => el('rule').value === 'and' ? b.overdue && !b.paid : b.overdue || !b.paid);
+  el('choices').replaceChildren();
+  for (const bill of items) {
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.value = bill.id;
+    input.onchange = () => drawSelection(items);
+    const label = document.createElement('label');
+    label.append(input, ' '+bill.id);
+    el('choices').append(label);
+  }
+  drawSelection(items);
+}
+el('predict').onsubmit = event => {
+  event.preventDefault();
+  el('prediction').textContent = 'あなたの予測は「'+new FormData(event.target).get('client')+'」です。';
+  showStep('investigate');
+  renderRule();
+};
+el('rule').onchange = renderRule;
+el('plans').onchange = renderRule;
+el('toQuiz').onclick = () => showStep('challenge');
+el('quiz').onchange = () => { el('feedback').textContent = ''; };
+el('quiz').onsubmit = event => {
+  event.preventDefault();
+  const a = new FormData(event.target);
+  let message;
+  if (a.get('clients') !== '両社') message = '訂正後は白波社も未払いです。青葉社の2枚も条件を満たすか確かめて、もう一度選びましょう。';
+  else if (a.get('customers') !== '2' || a.get('invoices') !== '3') message = '青葉社に2本、白波社に1本の線が届きます。線の本数と行き先の数を別々に数えましょう。';
+  else if (a.get('why') !== 'same') message = '月額も年額も Pro に含まれます。A-01 と A-02 の請求先を見比べましょう。';
+  else if (a.get('layer') !== '台帳の個別の事実') message = '判定条件や数え方は同じです。B-01 の支払状態がどこに記録されているかを確かめましょう。';
+  else message = '朝会メモ完成。青葉社と白波社の2社に連絡します。期限超過の未払い請求書は3枚です。同じ請求先をまとめて報告できました。';
+  el('feedback').textContent = message;
+};
+</script></html>

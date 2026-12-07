@@ -1,0 +1,8 @@
+{
+  "name": "course",
+  "version": "0.1.0",
+  "description": "作成者が指定したテーマと Wiki の知識をもとに、操作と修了クイズを含む日本語教材を作成する。",
+  "author": {
+    "name": "to884"
+  }
+}
