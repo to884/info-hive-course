@@ -1,0 +1,907 @@
+<!doctype html>
+<html lang="ja" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fluent 2｜数字とグラフの動き 16例</title>
+<!--
+THIRD-PARTY NOTICES
+
+このスキルの CSS、JS、トークンの値、設計書は、次のソフトウェアから値と規則を写して作った非公式の再現である。
+Fluent、Microsoft、Segoe は Microsoft Corporation の商標である。このスキルは Microsoft の製品ではなく、Microsoft が推奨するものでもない。
+
+------------------------------------------------------------------------
+1. Fluent UI（microsoft/fluentui、commit f9720c35ba893c9630f4c0389d07dc6d6fd6068d）
+   対象: トークンの値（@fluentui/tokens）、コンポーネントのスタイルの規則（@fluentui/react-components、@fluentui/web-components）、
+         グラフのカテゴリ色 2 色（@fluentui/react-charts の DataVizPalette）、
+         scripts/brand_ramp.py と scripts/_hue_map.py（テーマデザイナー packages/react-components/theme-designer の色の計算を写したもの。
+         テーマデザイナーの色の変換は CSSWG の CSS Color 4 のサンプルコード、曲線は three.js に由来すると、元のコードに記されている）
+   https://github.com/microsoft/fluentui
+------------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) Microsoft Corporation.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE
+
+NOTE: Usage of the fonts and icons referenced in Fluent UI React is subject to the terms listed at https://aka.ms/fluentui-assets-license
+
+------------------------------------------------------------------------
+2. Fluent UI System Icons（microsoft/fluentui-system-icons、@fluentui/svg-icons 1.1.345）
+   対象: 設計書と参照の原稿の例に埋め込んだ SVG のアイコンの形
+   https://github.com/microsoft/fluentui-system-icons
+------------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) 2020 Microsoft Corporation
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+------------------------------------------------------------------------
+3. three.js（mrdoob/three.js、r133 の当時の版）
+   対象: scripts/brand_ramp.py の 2 次ベジェ曲線の計算。テーマデザイナーの colors/geometry.ts が three.js から写したと記している
+   https://github.com/mrdoob/three.js
+------------------------------------------------------------------------
+
+The MIT License
+
+Copyright © 2010-2021 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+------------------------------------------------------------------------
+4. css.land の lch.js と multiply-matrices.js（Lea Verou）
+   対象: scripts/brand_ramp.py の色域への収め方（snap_into_gamut）と、行列とベクトルの積。
+         テーマデザイナーの colors/csswg.ts が、LeaVerou/css.land の lch/lch.js と、
+         「@author Lea Verou 2020 MIT License」と記した multiply-matrices.js から写したと記している
+   https://github.com/LeaVerou/css.land
+------------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) 2021 Lea Verou
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+------------------------------------------------------------------------
+5. CSS Color Module Level 4 のサンプルコード（W3C の CSS Working Group）
+   対象: scripts/brand_ramp.py の色空間の変換（sRGB、XYZ、D50 と D65、Lab、LCH）。
+         テーマデザイナーの colors/csswg.ts が https://drafts.csswg.org/css-color-4/conversions.js から写したと記している
+------------------------------------------------------------------------
+
+This software includes material derived from CSS Color Module Level 4, sample code for color conversions
+(https://drafts.csswg.org/css-color-4/conversions.js). Copyright © 2021 World Wide Web Consortium.
+https://www.w3.org/copyright/software-license-2023/
+
+W3C Software and Document License（2023 年版）
+https://www.w3.org/copyright/software-license-2023/
+
+This work is being provided by the copyright holders under the following license.
+
+License
+
+By obtaining and/or copying this work, you (the licensee) agree that you have read, understood, and will comply with the following terms and conditions.
+
+Permission to copy, modify, and distribute this work, with or without modification, for any purpose and without fee or royalty is hereby granted, provided that you include the following on ALL copies of the work or portions thereof, including modifications:
+
+- The full text of this NOTICE in a location viewable to users of the redistributed or derivative work.
+- Any pre-existing intellectual property disclaimers, notices, or terms and conditions. If none exist, the W3C software and document short notice should be included.
+- Notice of any changes or modifications, through a copyright statement on the new code or document such as "This software or document includes material copied from or derived from [title and URI of the W3C document]. Copyright © [$year-of-document] World Wide Web Consortium. https://www.w3.org/copyright/software-license-2023/"
+
+Disclaimers
+
+THIS WORK IS PROVIDED "AS IS," AND COPYRIGHT HOLDERS MAKE NO REPRESENTATIONS OR WARRANTIES, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO, WARRANTIES OF MERCHANTABILITY OR FITNESS FOR ANY PARTICULAR PURPOSE OR THAT THE USE OF THE SOFTWARE OR DOCUMENT WILL NOT INFRINGE ANY THIRD PARTY PATENTS, COPYRIGHTS, TRADEMARKS OR OTHER RIGHTS.
+
+COPYRIGHT HOLDERS WILL NOT BE LIABLE FOR ANY DIRECT, INDIRECT, SPECIAL OR CONSEQUENTIAL DAMAGES ARISING OUT OF ANY USE OF THE SOFTWARE OR DOCUMENT.
+
+The name and trademarks of copyright holders may NOT be used in advertising or publicity pertaining to the work without specific, written prior permission. Title to copyright in this work will at all times remain with copyright holders.
+
+------------------------------------------------------------------------
+6. 書体について
+------------------------------------------------------------------------
+
+フォントの並び（font-family）は Segoe UI、Yu Gothic UI、Meiryo UI などの書体名を指すだけで、書体のファイルは同梱しない。
+これらの書体を Web フォントとして配ったり、形式を変えたりしてはならない。
+
+-->
+<style>
+/* Extracted Fluent tokens and brand ramp from microsoft/fluentui, MIT, f9720c35. */
+:root {
+  --borderRadiusLarge: 6px;
+  --borderRadiusMedium: 4px;
+  --colorBrandBackground: #0f6cbd;
+  --colorBrandBackground2: #ebf3fc;
+  --colorBrandBackgroundHover: #115ea3;
+  --colorBrandForeground1: #0f6cbd;
+  --colorNeutralBackground1: #ffffff;
+  --colorNeutralBackground1Hover: #f5f5f5;
+  --colorNeutralBackground3: #f5f5f5;
+  --colorNeutralForeground1: #242424;
+  --colorNeutralForeground2: #424242;
+  --colorNeutralForeground4: #707070;
+  --colorNeutralForegroundDisabled: #bdbdbd;
+  --colorNeutralForegroundOnBrand: #ffffff;
+  --colorNeutralStroke1: #d1d1d1;
+  --colorNeutralStrokeAccessible: #616161;
+  --colorStatusSuccessBackground1: #f1faf1;
+  --colorStatusSuccessForeground1: #0e700e;
+  --colorStrokeFocus2: #000000;
+  --curveEasyEase: cubic-bezier(0.33,0,0.67,1);
+  --durationNormal: 200ms;
+  --durationSlower: 400ms;
+  --fontFamilyNumeric: Bahnschrift, 'Segoe UI', 'Segoe UI Web (West European)', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif;
+  --fontSizeBase200: 12px;
+  --fontSizeBase300: 14px;
+  --fontSizeBase400: 16px;
+  color-scheme: light;
+  --chart-brand: var(--colorBrandForeground1);
+  --chart-axis: var(--colorNeutralStrokeAccessible);
+  --chart-success: var(--colorStatusSuccessForeground1);
+  --chart-brand-muted: #ebf3fc;
+  --chart-ring-rest: #ebf3fc;
+  --chart-stack-muted: #b4d6fa;
+  --heat-1: #ebf3fc;
+  --heat-ink-1: #242424;
+  --heat-2: #b4d6fa;
+  --heat-ink-2: #242424;
+  --heat-3: #62abf5;
+  --heat-ink-3: #242424;
+  --heat-4: #115ea3;
+  --heat-ink-4: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="auto"] {
+  --borderRadiusLarge: 6px;
+  --borderRadiusMedium: 4px;
+  --colorBrandBackground: #115ea3;
+  --colorBrandBackground2: #082338;
+  --colorBrandBackgroundHover: #0f6cbd;
+  --colorBrandForeground1: #479ef5;
+  --colorNeutralBackground1: #292929;
+  --colorNeutralBackground1Hover: #3d3d3d;
+  --colorNeutralBackground3: #141414;
+  --colorNeutralForeground1: #ffffff;
+  --colorNeutralForeground2: #d6d6d6;
+  --colorNeutralForeground4: #999999;
+  --colorNeutralForegroundDisabled: #5c5c5c;
+  --colorNeutralForegroundOnBrand: #ffffff;
+  --colorNeutralStroke1: #666666;
+  --colorNeutralStrokeAccessible: #adadad;
+  --colorStatusSuccessBackground1: #052505;
+  --colorStatusSuccessForeground1: #54b054;
+  --colorStrokeFocus2: #ffffff;
+  --curveEasyEase: cubic-bezier(0.33,0,0.67,1);
+  --durationNormal: 200ms;
+  --durationSlower: 400ms;
+  --fontFamilyNumeric: Bahnschrift, 'Segoe UI', 'Segoe UI Web (West European)', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif;
+  --fontSizeBase200: 12px;
+  --fontSizeBase300: 14px;
+  --fontSizeBase400: 16px;
+  color-scheme: dark;
+  --chart-brand: var(--colorBrandForeground1);
+  --chart-axis: var(--colorNeutralStrokeAccessible);
+  --chart-success: var(--colorStatusSuccessForeground1);
+  --chart-brand-muted: #0e4775;
+  --chart-ring-rest: var(--colorNeutralBackground1Hover);
+  --chart-stack-muted: #0c3b5e;
+  --heat-1: #082338;
+  --heat-ink-1: #ffffff;
+  --heat-2: #0c3b5e;
+  --heat-ink-2: #ffffff;
+  --heat-3: #115ea3;
+  --heat-ink-3: #ffffff;
+  --heat-4: #62abf5;
+  --heat-ink-4: #242424;
+  }
+}
+:root[data-theme="dark"] {
+  --borderRadiusLarge: 6px;
+  --borderRadiusMedium: 4px;
+  --colorBrandBackground: #115ea3;
+  --colorBrandBackground2: #082338;
+  --colorBrandBackgroundHover: #0f6cbd;
+  --colorBrandForeground1: #479ef5;
+  --colorNeutralBackground1: #292929;
+  --colorNeutralBackground1Hover: #3d3d3d;
+  --colorNeutralBackground3: #141414;
+  --colorNeutralForeground1: #ffffff;
+  --colorNeutralForeground2: #d6d6d6;
+  --colorNeutralForeground4: #999999;
+  --colorNeutralForegroundDisabled: #5c5c5c;
+  --colorNeutralForegroundOnBrand: #ffffff;
+  --colorNeutralStroke1: #666666;
+  --colorNeutralStrokeAccessible: #adadad;
+  --colorStatusSuccessBackground1: #052505;
+  --colorStatusSuccessForeground1: #54b054;
+  --colorStrokeFocus2: #ffffff;
+  --curveEasyEase: cubic-bezier(0.33,0,0.67,1);
+  --durationNormal: 200ms;
+  --durationSlower: 400ms;
+  --fontFamilyNumeric: Bahnschrift, 'Segoe UI', 'Segoe UI Web (West European)', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif;
+  --fontSizeBase200: 12px;
+  --fontSizeBase300: 14px;
+  --fontSizeBase400: 16px;
+  color-scheme: dark;
+  --chart-brand: var(--colorBrandForeground1);
+  --chart-axis: var(--colorNeutralStrokeAccessible);
+  --chart-success: var(--colorStatusSuccessForeground1);
+  --chart-brand-muted: #0e4775;
+  --chart-ring-rest: var(--colorNeutralBackground1Hover);
+  --chart-stack-muted: #0c3b5e;
+  --heat-1: #082338;
+  --heat-ink-1: #ffffff;
+  --heat-2: #0c3b5e;
+  --heat-ink-2: #ffffff;
+  --heat-3: #115ea3;
+  --heat-ink-3: #ffffff;
+  --heat-4: #62abf5;
+  --heat-ink-4: #242424;
+}
+:root[data-theme="high-contrast"] {
+  --borderRadiusLarge: 6px;
+  --borderRadiusMedium: 4px;
+  --colorBrandBackground: #ffffff;
+  --colorBrandBackground2: #000000;
+  --colorBrandBackgroundHover: #1aebff;
+  --colorBrandForeground1: #ffffff;
+  --colorNeutralBackground1: #000000;
+  --colorNeutralBackground1Hover: #1aebff;
+  --colorNeutralBackground3: #000000;
+  --colorNeutralForeground1: #ffffff;
+  --colorNeutralForeground2: #ffffff;
+  --colorNeutralForeground4: #ffffff;
+  --colorNeutralForegroundDisabled: #3ff23f;
+  --colorNeutralForegroundOnBrand: #000000;
+  --colorNeutralStroke1: #ffffff;
+  --colorNeutralStrokeAccessible: #ffffff;
+  --colorStatusSuccessBackground1: #000000;
+  --colorStatusSuccessForeground1: #ffffff;
+  --colorStrokeFocus2: #1aebff;
+  --curveEasyEase: cubic-bezier(0.33,0,0.67,1);
+  --durationNormal: 200ms;
+  --durationSlower: 400ms;
+  --fontFamilyNumeric: Bahnschrift, 'Segoe UI', 'Segoe UI Web (West European)', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif;
+  --fontSizeBase200: 12px;
+  --fontSizeBase300: 14px;
+  --fontSizeBase400: 16px;
+  color-scheme: dark;
+  --chart-brand: var(--colorBrandForeground1);
+  --chart-axis: var(--colorNeutralStrokeAccessible);
+  --chart-success: var(--colorStatusSuccessForeground1);
+  /* Fluent neutral ramp 44 contrasts with white labels and the cyan segment. */
+  --chart-brand-muted: #707070;
+  --chart-ring-rest: var(--colorNeutralBackground1Hover);
+  --chart-stack-muted: var(--chart-brand-muted);
+  --heat-1: #000000;
+  --heat-ink-1: #ffffff;
+  --heat-2: #000000;
+  --heat-ink-2: #ffffff;
+  --heat-3: #000000;
+  --heat-ink-3: #ffffff;
+  --heat-4: #000000;
+  --heat-ink-4: #ffffff;
+}
+
+* { box-sizing: border-box; }
+:root { --chart-secondary-mark: var(--colorNeutralForeground4); }
+:root[data-theme="high-contrast"] { --chart-secondary-mark: var(--chart-ring-rest); }
+html { background: var(--colorNeutralBackground3); color: var(--colorNeutralForeground1); scroll-padding-top: 115px; }
+body { margin: 0; font-family: "Segoe UI", "Yu Gothic UI", Meiryo, system-ui, sans-serif; font-size: var(--fontSizeBase300); line-height: 1.5; }
+a { color: var(--colorBrandForeground1); text-underline-offset: .2em; }
+a:hover { text-decoration-thickness: .12em; }
+:focus-visible { outline: 2px solid var(--colorStrokeFocus2); outline-offset: 3px; }
+button, select { font: inherit; }
+button { cursor: pointer; }
+button:disabled, select:disabled { cursor: default; color: var(--colorNeutralForegroundDisabled); }
+button, select, summary { -webkit-tap-highlight-color: transparent; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { line-height: 1.23; }
+[hidden] { display: none !important; }
+.wrap { max-inline-size: 1500px; margin-inline: auto; padding-inline: clamp(16px,4vw,56px); }
+.visually-hidden { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; inset-block-start: 8px; inset-inline-start: 12px; z-index: 10; background: var(--colorNeutralBackground1); padding: 8px 12px; }
+.skip:not(:focus) { transform: translateY(-200%); }
+.head { padding-block: clamp(32px,5vw,70px) clamp(24px,4vw,46px); background: var(--colorNeutralBackground1); border-block-end: 1px solid var(--colorNeutralStroke1); }
+.head-inner { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 24px 36px; align-items: end; }
+h1 { font-size: clamp(30px,4.45vw,60px); font-weight: 650; letter-spacing: -.044em; text-wrap: balance; }
+.head p { margin-block-start: 12px; color: var(--colorNeutralForeground2); max-inline-size: 56ch; }
+.palette { display: flex; flex-wrap: wrap; gap: 10px 14px; margin: 0; padding: 0; list-style: none; color: var(--colorNeutralForeground2); }
+.palette li, .legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.swatch { display: inline-block; width: 12px; height: 12px; border: 1px solid var(--colorNeutralStrokeAccessible); border-radius: 2px; background: var(--swatch,var(--chart-brand)); }
+.swatch.neutral { --swatch: var(--colorNeutralBackground1); }
+.swatch.brand-muted { --swatch: var(--chart-brand-muted); }
+.swatch.success { --swatch: var(--chart-success); }
+.toolbar { position: sticky; inset-block-start: 0; z-index: 3; background: var(--colorNeutralBackground1); border-block-end: 1px solid var(--colorNeutralStroke1); }
+.toolbar-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; padding-block: 12px; }
+.toc { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.toc a { color: var(--colorNeutralForeground1); text-decoration: none; padding: 7px 9px; border-radius: var(--borderRadiusMedium); }
+.toc a:hover, .toc a:focus-visible { background: var(--colorBrandBackground2); }
+.toc a:last-child { color: var(--colorBrandForeground1); }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.controls label { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+select, .button { min-block-size: 32px; padding: 4px 9px; color: var(--colorNeutralForeground1); border: 1px solid var(--colorNeutralStrokeAccessible); border-radius: var(--borderRadiusMedium); background: var(--colorNeutralBackground1); }
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-weight: 600; white-space: nowrap; }
+.button:hover:not(:disabled), select:hover:not(:disabled) { background: var(--colorNeutralBackground3); }
+.button:active:not(:disabled) { background: var(--colorBrandBackground2); }
+.button.primary { color: var(--colorNeutralForegroundOnBrand); background: var(--colorBrandBackground); border-color: var(--colorBrandBackground); }
+.button.primary:hover:not(:disabled) { background: var(--colorBrandBackgroundHover); border-color: var(--colorBrandBackgroundHover); }
+.button.primary:disabled { background: var(--colorNeutralBackground3); border-color: var(--colorNeutralStroke1); color: var(--colorNeutralForegroundDisabled); }
+.button[aria-pressed="true"] { color: var(--colorBrandForeground1); background: var(--colorBrandBackground2); border-color: var(--colorBrandForeground1); }
+@media (forced-colors: none) {
+  :root[data-theme="high-contrast"] .button[aria-pressed="true"] {
+    color: var(--colorNeutralForegroundOnBrand);
+    background: var(--colorBrandBackground);
+    border-color: var(--colorBrandBackground);
+  }
+}
+.reduce-note { color: var(--colorNeutralForeground2); padding-block-end: 8px; }
+main { padding-block: 32px 56px; }
+.group + .group { margin-block-start: 40px; }
+.section-head { display: flex; align-items: baseline; gap: 10px; border-block-end: 1px solid var(--colorNeutralStroke1); padding-block-end: 10px; margin-block-end: 14px; }
+.range { font-family: var(--fontFamilyNumeric); font-variant-numeric: tabular-nums; color: var(--colorBrandForeground1); font-weight: 600; }
+h2 { font-size: clamp(21px,2vw,27px); letter-spacing: -.02em; }
+h3 { font-size: var(--fontSizeBase400); font-weight: 650; }
+.gallery { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px; align-items: start; }
+.card { min-inline-size: 0; display: grid; gap: 10px; padding: 14px; border: 1px solid var(--colorNeutralStroke1); border-radius: var(--borderRadiusLarge); background: var(--colorNeutralBackground1); }
+.card-head { min-block-size: 36px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.card-head h3 { display: flex; align-items: baseline; gap: 8px; }
+.num { font: 600 var(--fontSizeBase200) var(--fontFamilyNumeric); color: var(--colorBrandForeground1); font-variant-numeric: tabular-nums; }
+.card figcaption { color: var(--colorNeutralForeground2); font-size: var(--fontSizeBase200); }
+figure { min-inline-size: 0; margin: 0; }
+.plot { display: grid; align-items: center; min-height: 144px; }
+.plot svg { display: block; width: 100%; height: auto; max-height: 158px; overflow: visible; }
+.plot text { fill: var(--colorNeutralForeground2); font: 12px "Segoe UI", "Yu Gothic UI", Meiryo, sans-serif; font-variant-numeric: tabular-nums; }
+.plot .strong { fill: var(--colorNeutralForeground1); font-weight: 650; }
+.plot .metric-text { fill: var(--colorNeutralForeground1); font-size: 29px; font-weight: 650; }
+.plot .unit { fill: var(--colorNeutralForeground2); font-size: 11px; }
+.plot .gridline, .plot .axis, .plot .previous, .plot .target { fill: none; vector-effect: non-scaling-stroke; }
+.plot .gridline { stroke: var(--colorNeutralStroke1); stroke-width: 1; }
+.plot .axis, .plot .previous, .plot .target { stroke: var(--chart-axis); stroke-width: 1.25; }
+.plot .axis { pointer-events: none; }
+.plot .track { fill: none; stroke: var(--chart-ring-rest); stroke-width: 13.5; }
+.plot .previous, .plot .target { stroke-dasharray: 4 3; }
+.mark { fill: var(--chart-brand); }
+.neutral-mark { fill: var(--chart-axis); }
+.goal-unreached { fill: var(--chart-brand-muted); }
+.stack-partner { fill: var(--chart-stack-muted); }
+.stack-other, .outlier { fill: var(--chart-secondary-mark); }
+.plot .line, .plot .arc { fill: none; stroke: var(--chart-brand); stroke-linecap: round; stroke-linejoin: round; }
+.plot .line { stroke-width: 3; }
+.plot .arc { stroke-width: 13.5; stroke-linecap: butt; }
+.plot .neutral-line { stroke: var(--chart-axis); }
+.plot .highlight-line { stroke: var(--chart-axis); stroke-width: 2; }
+.plot .highlight-line.is-active { stroke: var(--chart-brand); stroke-width: 4; }
+.plot .needle { transform-origin: 160px 116px; }
+[data-motion="grow"] { transform-box: fill-box; transform-origin: center bottom; }
+[data-motion="grow-x"] { transform-box: fill-box; transform-origin: left center; }
+[data-motion="trace"] { stroke-dasharray: 1 1; stroke-dashoffset: 0; }
+.legend { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; margin-block-start: 4px; font-size: var(--fontSizeBase200); color: var(--colorNeutralForeground2); }
+.legend .outline { background: none; border: 1px dashed var(--chart-axis); }
+.legend .ring-rest { --swatch: var(--chart-ring-rest); }
+.legend .outlier-swatch, .legend .stack-other { --swatch: var(--chart-secondary-mark); }
+.legend .stack-partner { --swatch: var(--chart-stack-muted); }
+.legend .dash2 { border: 0; height: 0; border-block-start: 2px dashed var(--chart-axis); border-radius: 0; }
+.metric { display: grid; gap: 2px; margin-block: 8px; align-content: center; }
+.metric .value { font-family: var(--fontFamilyNumeric); font-size: clamp(34px,3.7vw,52px); font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.04; letter-spacing: -.04em; }
+.counting-number { display: inline-grid; }
+.counting-number::before, .counting-number > span { grid-area: 1 / 1; }
+.counting-number::before { content: attr(data-final-number); visibility: hidden; }
+.metric .suffix { font-family: "Segoe UI", "Yu Gothic UI", Meiryo, sans-serif; font-size: 16px; font-weight: 600; letter-spacing: 0; }
+.kpi-comparison { color: var(--colorNeutralForeground2); font-weight: 600; }
+.delta-badge { width: fit-content; border-radius: var(--borderRadiusMedium); background: var(--colorStatusSuccessBackground1); color: var(--chart-success); font-weight: 650; padding: 5px 9px; margin-block-start: 6px; }
+.kpi { min-block-size: 152px; display: grid; grid-template-columns: minmax(0,1fr) 30%; align-items: center; gap: 8px; }
+.kpi svg { align-self: end; margin-block-end: 17px; }
+.digits { display: flex; gap: 4px; align-items: baseline; flex-wrap: wrap; }
+.drum { display: inline-block; overflow: hidden; block-size: 1.12em; min-inline-size: 1.2ch; text-align: center; box-shadow: inset 0 0 0 1px var(--colorNeutralStroke1); border-radius: var(--borderRadiusMedium); background: var(--colorNeutralBackground3); padding-inline: 7px; }
+.drum-track { display: block; transform: translateY(var(--digit-offset)); }
+.drum-track > span { display: block; block-size: 1.12em; line-height: 1.12; }
+.rank { display: grid; gap: 9px; margin: 0; padding: 8px 0; list-style: none; }
+.rank li { display: grid; grid-template-columns: 1.3em 3em 1fr 2.4em; gap: 5px; align-items: center; }
+.rank [data-rank-place], .rank [data-rank-value] { font-variant-numeric: tabular-nums; }
+.rank [data-rank-value] { text-align: end; }
+.rank-track { min-inline-size: 0; height: 12px; }
+.rank-fill { display: block; height: 100%; background: var(--chart-brand); }
+.state-line { color: var(--colorNeutralForeground2); font-size: var(--fontSizeBase200); }
+.plot-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.plot-controls .button { min-block-size: 30px; padding: 2px 7px; font-size: var(--fontSizeBase200); }
+.tooltip .callout-bg { fill: var(--colorNeutralBackground1); stroke: var(--chart-axis); vector-effect: non-scaling-stroke; }
+.tooltip .callout-value { fill: var(--colorNeutralForeground1); font-weight: 600; }
+.tooltip .point-hit { fill: transparent; cursor: pointer; }
+.tooltip .point-active { fill: var(--chart-brand); stroke: var(--colorNeutralBackground1); stroke-width: 2; }
+.heat { border-collapse: separate; border-spacing: 3px; inline-size: 100%; text-align: center; font-size: var(--fontSizeBase200); font-variant-numeric: tabular-nums; }
+.heat td { padding-block: 3px; border: 1px solid var(--colorNeutralStroke1); border-radius: 2px; }
+.heat th { font-weight: 500; white-space: nowrap; }
+.heat td[data-band="1"] { background: var(--heat-1); color: var(--heat-ink-1); }
+.heat td[data-band="2"] { background: var(--heat-2); color: var(--heat-ink-2); }
+.heat td[data-band="3"] { background: var(--heat-3); color: var(--heat-ink-3); }
+.heat td[data-band="4"] { background: var(--heat-4); color: var(--heat-ink-4); }
+.card details { border-block-start: 1px solid var(--colorNeutralStroke1); padding-block-start: 7px; }
+summary { cursor: pointer; color: var(--colorBrandForeground1); font-weight: 600; }
+details .data-table { margin-block-start: 7px; }
+.table-scroll { max-inline-size: 100%; overflow-x: auto; }
+.data-table, .changes-table { width: 100%; border-collapse: collapse; text-align: start; font-variant-numeric: tabular-nums; }
+th, td { text-align: start; }
+.data-table th, .data-table td { font-size: var(--fontSizeBase200); border-block-end: 1px solid var(--colorNeutralStroke1); padding: 4px 5px; }
+.data-table th[scope="row"] { font-weight: 500; }
+.heat th, .heat td { text-align: center; }
+.changes { margin-block-start: 48px; padding: clamp(16px,3vw,30px); background: var(--colorNeutralBackground1); border: 1px solid var(--colorNeutralStroke1); border-radius: var(--borderRadiusLarge); }
+.changes h2 { margin-block-end: 8px; }
+.changes p { color: var(--colorNeutralForeground2); }
+.changes .table-scroll { margin-block-start: 12px; }
+.changes-table { min-inline-size: 600px; }
+.changes-table th, .changes-table td { padding: 9px 10px; vertical-align: top; border-block-end: 1px solid var(--colorNeutralStroke1); }
+.changes-table thead th { color: var(--colorNeutralForeground1); background: var(--colorNeutralBackground3); }
+.changes-table th[scope="row"] { width: 19%; font-weight: 600; }
+.sources { padding-block: 14px 32px; color: var(--colorNeutralForeground2); }
+.sources nav { display: flex; flex-wrap: wrap; gap: 9px 18px; }
+@media (max-width: 1220px) {
+  .gallery { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .plot svg { max-height: 176px; }
+  .toolbar-inner { justify-content: start; }
+}
+@media (max-width: 690px) {
+  html { scroll-padding-top: 12px; }
+  .head-inner { grid-template-columns: 1fr; }
+  .toolbar { position: static; }
+  .gallery { grid-template-columns: 1fr; }
+  .plot svg { max-height: 164px; }
+  .button, select, .plot-controls .button { min-block-size: 36px; }
+}
+@media (forced-colors: active) {
+  :root[data-theme] { --chart-secondary-mark: GrayText; }
+  html, .head, .toolbar, .card, .changes { background: Canvas; color: CanvasText; }
+  .mark, .neutral-mark, .plot text, .plot .point-active { fill: CanvasText; }
+  .plot .axis, .plot .gridline, .plot .target, .plot .previous,
+  .plot .line, .plot .arc, .tooltip .callout-bg { stroke: CanvasText; }
+  .plot .track { stroke: GrayText; }
+  .goal-unreached, .stack-other, .outlier { fill: GrayText; }
+  .stack-partner { fill: Highlight; }
+  .plot .highlight-line.is-active { stroke: Highlight; }
+  .tooltip .callout-bg { fill: Canvas; }
+  .rank-fill { background: CanvasText; forced-color-adjust: none; }
+  .button[aria-pressed="true"] { border: 2px solid Highlight; }
+}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#gallery">作例一覧へ</a>
+<header class="head">
+  <div class="wrap head-inner">
+    <div>
+      <h1>数字とグラフの動き 16例</h1>
+      <p>Fluent 2 のデザインと配色で、参照例の動きを見比べるギャラリーです。グラフの数値は説明用のサンプルです。</p>
+    </div>
+    <ul class="palette" aria-label="使用する色の役割">
+      <li><span class="swatch neutral" aria-hidden="true"></span>ニュートラル</li>
+      <li><span class="swatch" aria-hidden="true"></span>ブランド</li>
+      <li><span class="swatch brand-muted" aria-hidden="true"></span>ブランドの濃淡</li>
+      <li><span class="swatch success" aria-hidden="true"></span>増加</li>
+    </ul>
+  </div>
+</header>
+<div class="toolbar">
+  <div class="wrap toolbar-inner">
+    <nav class="toc" aria-label="作例の目次"><a href="#change">推移と達成</a><a href="#compare">比較と順位</a><a href="#detail">値と内訳</a><a href="#context">基準と強調</a><a href="#changes">参照例からの調整</a></nav>
+    <div class="controls" data-enhance hidden>
+      <label for="theme">テーマ <select id="theme"><option value="auto">OS 設定</option><option value="light">ライト</option><option value="dark">ダーク</option><option value="high-contrast">高コントラスト</option></select></label>
+      <label for="speed">速度 <select id="speed"><option value="normal">標準（200 ms）</option><option value="slow" selected>ゆっくり（400 ms）</option></select></label>
+      <button type="button" class="button primary" id="replay-visible">表示中を再生</button>
+    </div>
+  </div>
+  <p class="wrap reduce-note" id="reduce-note" hidden>OS のモーション低減設定に従い、アニメーションは静止表示です。</p>
+  <output class="wrap reduce-note" role="status" id="preview-status" hidden></output>
+</div>
+<main class="wrap" id="gallery">
+<section class="group" id="change" aria-labelledby="change-title"><header class="section-head"><span class="range">01–04</span><h2 id="change-title">推移と達成</h2></header><div class="gallery">
+<article class="card" id="chart-01" aria-labelledby="title-01" data-playable>
+  <header class="card-head"><h3 id="title-01"><span class="num">01</span>縦棒の伸び</h3><button type="button" class="button" data-enhance data-replay hidden aria-label="縦棒の伸びのアニメーションを再生">再生</button></header>
+  <figure><div class="plot"><svg class="" viewBox="0 0 320 150" aria-hidden="true"><text x="30" y="123.0" text-anchor="end" class="">0</text><path class="gridline" d="M36 71H301"/><text x="30" y="75.0" text-anchor="end" class="">50</text><path class="gridline" d="M36 23H301"/><text x="30" y="27.0" text-anchor="end" class="">100</text><text x="38" y="12" text-anchor="start" class="unit">万円</text><rect class="mark" x="57" y="82.52" width="38" height="36.48" data-motion="grow" data-delay="0"/><text x="76" y="77.52000000000001" text-anchor="middle" class="strong">38</text><text x="76" y="137" text-anchor="middle" class="">4月</text><rect class="mark" x="145" y="64.28" width="38" height="54.72" data-motion="grow" data-delay="50"/><text x="164" y="59.28" text-anchor="middle" class="strong">57</text><text x="164" y="137" text-anchor="middle" class="">5月</text><rect class="mark" x="233" y="46.04" width="38" height="72.96" data-motion="grow" data-delay="100"/><text x="252" y="41.040000000000006" text-anchor="middle" class="strong">76</text><text x="252" y="137" text-anchor="middle" class="">6月</text><path class="axis" d="M36 119H301"/></svg></div><figcaption>売上の大小を、共通のゼロ基準から伸びる棒で比較。</figcaption></figure>
+  <details><summary>データを表示</summary><div class="table-scroll"><table class="data-table"><thead><tr><th scope="col">月</th><th scope="col">売上（万円）</th></tr></thead><tbody><tr><th scope="row">4月</th><td>38</td></tr><tr><th scope="row">5月</th><td>57</td></tr><tr><th scope="row">6月</th><td>76</td></tr></tbody></table></div></details>
+</article>
+
+<article class="card" id="chart-02" aria-labelledby="title-02" data-playable>
+  <header class="card-head"><h3 id="title-02"><span class="num">02</span>折れ線の描画</h3><button type="button" class="button" data-enhance data-replay hidden aria-label="折れ線の描画のアニメーションを再生">再生</button></header>
+  <figure><div class="plot"><svg class="" viewBox="0 0 320 150" aria-hidden="true"><text x="30" y="123.0" text-anchor="end" class="">0</text><path class="gridline" d="M36 71H301"/><text x="30" y="75.0" text-anchor="end" class="">50</text><path class="gridline" d="M36 23H301"/><text x="30" y="27.0" text-anchor="end" class="">100</text><text x="38" y="12" text-anchor="start" class="unit">万円</text><path class="line" d="M56.0 91.2 L131.0 73.9 L206.0 78.7 L281.0 53.7" data-motion="trace" pathLength="1"/><circle cx="281.0" cy="53.7" r="4" class="mark" /><text x="285" y="44.72" text-anchor="middle" class="strong">68</text><text x="56" y="137" text-anchor="middle" class="">3月</text><text x="131" y="137" text-anchor="middle" class="">4月</text><text x="206" y="137" text-anchor="middle" class="">5月</text><text x="281" y="137" text-anchor="middle" class="">6月</text><path class="axis" d="M36 119H301"/></svg></div><figcaption>売上の推移を時間軸に沿って一度だけ描画。</figcaption></figure>
+  <details><summary>データを表示</summary><div class="table-scroll"><table class="data-table"><thead><tr><th scope="col">月</th><th scope="col">売上（万円）</th></tr></thead><tbody><tr><th scope="row">3月</th><td>29</td></tr><tr><th scope="row">4月</th><td>47</td></tr><tr><th scope="row">5月</th><td>42</td></tr><tr><th scope="row">6月</th><td>68</td></tr></tbody></table></div></details>
+</article>
+
+<article class="card" id="chart-03" aria-labelledby="title-03" data-playable>
+  <header class="card-head"><h3 id="title-03"><span class="num">03</span>ドーナツの塗り進め</h3><button type="button" class="button" data-enhance data-replay hidden aria-label="ドーナツの塗り進めのアニメーションを再生">再生</button></header>
+  <figure><div class="plot"><svg class="" viewBox="0 0 320 150" aria-hidden="true"><circle cx="160" cy="64" r="53.75" class="track"/>
+<circle cx="160" cy="64" r="53.75" class="arc" pathLength="100" transform="rotate(-90 160 64)" stroke-dasharray="72 100" data-motion="arc"/><text x="160" y="72" text-anchor="middle" class="metric-text">72%</text><text x="160" y="142" text-anchor="middle" class="">達成 72% ／ 残り 28%</text></svg></div><div class="legend"><span><span class="swatch " aria-hidden="true"></span>達成</span><span><span class="swatch ring-rest" aria-hidden="true"></span>残り</span></div><figcaption>数値は先に表示し、達成分の円弧を塗り進める。</figcaption></figure>
+  <details><summary>データを表示</summary><div class="table-scroll"><table class="data-table"><thead><tr><th scope="col">内訳</th><th scope="col">割合</th></tr></thead><tbody><tr><th scope="row">達成</th><td>72%</td></tr><tr><th scope="row">残り</th><td>28%</td></tr></tbody></table></div></details>
+</article>
+
+<article class="card" id="chart-04" aria-labelledby="title-04" data-playable>
+  <header class="card-head"><h3 id="title-04"><span class="num">04</span>KPI カード</h3><button type="button" class="button" data-enhance data-replay hidden aria-label="KPI カードのアニメーションを再生">再生</button></header>
+  <figure><div class="plot"><div class="metric"><span>6月の売上</span><p class="value"><span class="visually-hidden">1,280 万円</span><span aria-hidden="true"><span class="counting-number" data-final-number="1,280"><span data-motion="count" data-count-value="1280">1,280</span></span> <span class="suffix">万円</span></span></p>
+<p class="kpi-comparison">前月比 +12.0%</p></div></div><figcaption>売上を 0 から確定値まで数え上げ、前月比は先に表示。</figcaption></figure>
+  <details><summary>データを表示</summary><div class="table-scroll"><table class="data-table"><thead><tr><th scope="col">項目</th><th scope="col">値</th></tr></thead><tbody><tr><th scope="row">6月の売上</th><td>1,280 万円</td></tr><tr><th scope="row">前月比</th><td>+12.0%</td></tr></tbody></table></div></details>
+</article></div></section><section class="group" id="compare" aria-labelledby="compare-title"><header class="section-head"><span class="range">05–08</span><h2 id="compare-title">比較と順位</h2></header><div class="gallery">
+<article class="card" id="chart-05" aria-labelledby="title-05" data-playable>
+  <header class="card-head"><h3 id="title-05"><span class="num">05</span>ゲージ</h3><button type="button" class="button" data-enhance data-replay hidden aria-label="ゲージのアニメーションを再生">再生</button></header>
+  <figure><div class="plot"><svg class="" viewBox="0 0 320 158" aria-hidden="true"><path d="M74 116A86 86 0 0 1 246 116" class="track"/><path d="M74 116A86 86 0 0 1 246 116" class="arc" pathLength="100" stroke-dasharray="78 100" data-motion="arc" data-from="0"/><g class="needle" style="transform:rotate(50.4deg)" data-motion="needle" data-angle-from="-90" data-angle-to="50.4"><path d="M160 116L160 53" class="line neutral-line"/></g><circle cx="160.0" cy="116.0" r="5" class="neutral-mark" /><text x="69" y="136" text-anchor="middle" class="">0</text><text x="251" y="136" text-anchor="middle" class="">100</text><text x="160" y="147" text-anchor="middle" class="strong">78 / 100</text></svg></div><div class="legend"><span><span class="swatch " aria-hidden="true"></span>満足度</span><span><span class="swatch ring-rest" aria-hidden="true"></span>上限まで</span></div><figcaption>針と円弧が目盛りの左端（0）から満足度（78）まで動く。</figcaption></figure>
+  <details><summary>データを表示</summary><div class="table-scroll"><table class="data-table"><thead><tr><th scope="col">項目</th><th scope="col">値（100点満点）</th></tr></thead><tbody><tr><th scope="row">再生の起点</th><td>0</td></tr><tr><th scope="row">満足度</th><td>78</td></tr></tbody></table></div></details>
+</article>
+
+<article class="card" id="chart-06" aria-labelledby="title-06" data-playable>
+  <header class="card-head"><h3 id="title-06"><span class="num">06</span>横棒の比較</h3><button type="button" class="button" data-enhance data-replay hidden aria-label="横棒の比較のアニメーションを再生">再生</button></header>
+  <figure><div class="plot"><svg class="" viewBox="0 0 320 150" aria-hidden="true"><text x="45" y="38" text-anchor="end" class="">東</text><rect class="mark" x="56" y="26" width="180.4" height="17" data-motion="grow-x"/><text x="243.4" y="38" text-anchor="start" class="strong">82</text><text x="45" y="70" text-anchor="end" class="">西</text><rect class="mark" x="56" y="58" width="147.4" height="17" data-motion="grow-x"/><text x="210.4" y="70" text-anchor="start" class="strong">67</text><text x="45" y="102" text-anchor="end" class="">南</text><rect class="mark" x="56" y="90" width="118.8" height="17" data-motion="grow-x"/><text x="181.8" y="102" text-anchor="start" class="strong">54</text><text x="56" y="145" text-anchor="middle" class="">0</text><text x="295" y="145" text-anchor="end" class="unit">件</text><path class="axis" d="M56 15V127H295"/></svg></div><figcaption>3地域の件数を、同じゼロ基準から同時に伸ばす。</figcaption></figure>
+  <details><summary>データを表示</summary><div class="table-scroll"><table class="data-table"><thead><tr><th scope="col">地域</th><th scope="col">件数</th></tr></thead><tbody><tr><th scope="row">東</th><td>82</td></tr><tr><th scope="row">西</th><td>67</td></tr><tr><th scope="row">南</th><td>54</td></tr></tbody></table></div></details>
+</article>
+
+<article class="card" id="chart-07" aria-labelledby="title-07" data-playable>
+  <header class="card-head"><h3 id="title-07"><span class="num">07</span>増減バッジ</h3><button type="button" class="button" data-enhance data-replay hidden aria-label="増減バッジのアニメーションを再生">再生</button></header>
+  <figure><div class="plot"><div class="kpi"><div class="metric"><span>今月の目標達成件数</span><p class="value"><span class="visually-hidden">346 件</span><span aria-hidden="true"><span class="counting-number" data-final-number="346"><span data-motion="count" data-count-value="346">346</span></span> <span class="suffix">件</span></span></p>
+<p class="delta-badge"><span aria-hidden="true">↑</span> 前月より 12.3% 増加</p></div><svg class="" viewBox="0 0 108 60" aria-hidden="true"><path class="line" d="M3.0 48.5 L37.0 25.2 L71.0 31.6 L105.0 11.4" data-motion="trace" pathLength="1"/></svg></div></div><figcaption>件数を0件から数え上げ、右側に推移を描く。増減は矢印と文言で表示。</figcaption></figure>
+  <details><summary>データを表示</summary><div class="table-scroll"><table class="data-table"><thead><tr><th scope="col">月</th><th scope="col">目標達成件数</th></tr></thead><tbody><tr><th scope="row">3月</th><td>276</td></tr><tr><th scope="row">4月</th><td>320</td></tr><tr><th scope="row">5月</th><td>308</td></tr><tr><th scope="row">6月</th><td>346</td></tr></tbody></table></div></details>
+</article>
+
+<article class="card" id="chart-08" aria-labelledby="title-08">
+  <header class="card-head"><h3 id="title-08"><span class="num">08</span>順位の入れ替え</h3></header>
+  <figure><div class="plot"><ol class="rank" aria-label="評価点の順位"><li data-previous="73" data-current="75"><span data-rank-place aria-hidden="true">1</span><span>分析</span><span class="rank-track" aria-hidden="true"><span class="rank-fill" style="width:73%"></span></span><span data-rank-value>73</span></li><li data-previous="68" data-current="82"><span data-rank-place aria-hidden="true">2</span><span>基盤</span><span class="rank-track" aria-hidden="true"><span class="rank-fill" style="width:68%"></span></span><span data-rank-value>68</span></li><li data-previous="58" data-current="64"><span data-rank-place aria-hidden="true">3</span><span>設計</span><span class="rank-track" aria-hidden="true"><span class="rank-fill" style="width:58%"></span></span><span data-rank-value>58</span></li></ol><output class="state-line" data-rank-state aria-live="polite">前期</output></div><figcaption>前期と今期を切り替え、同じ項目が順位を移る動きを見る。</figcaption></figure>
+  <div data-enhance hidden><button type="button" class="button" data-rank-toggle aria-pressed="false">今期の順位を表示</button></div><details><summary>データを表示</summary><div class="table-scroll"><table class="data-table"><thead><tr><th scope="col">項目</th><th scope="col">前期（点）</th><th scope="col">今期（点）</th></tr></thead><tbody><tr><th scope="row">分析</th><td>73</td><td>75</td></tr><tr><th scope="row">基盤</th><td>68</td><td>82</td></tr><tr><th scope="row">設計</th><td>58</td><td>64</td></tr></tbody></table></div></details>
+</article></div></section><section class="group" id="detail" aria-labelledby="detail-title"><header class="section-head"><span class="range">09–12</span><h2 id="detail-title">値と内訳</h2></header><div class="gallery">
+<article class="card" id="chart-09" aria-labelledby="title-09" data-playable>
+  <header class="card-head"><h3 id="title-09"><span class="num">09</span>ツールチップ</h3><button type="button" class="button" data-enhance data-replay hidden aria-label="ツールチップのアニメーションを再生">再生</button></header>
+  <figure><div class="plot"><svg class="tooltip" viewBox="0 0 320 146" aria-hidden="true"><text x="30" y="123.0" text-anchor="end" class="">0</text><path class="gridline" d="M36 70H301"/><text x="30" y="74.0" text-anchor="end" class="">500</text><path class="gridline" d="M36 21H301"/><text x="30" y="25.0" text-anchor="end" class="">1000</text><text x="38" y="12" text-anchor="start" class="unit">件</text><path class="line" d="M58.0 87.6 L128.0 66.1 L198.0 71.5 L268.0 37.2" data-motion="trace" pathLength="1"/><text x="58" y="136" text-anchor="middle" class="">第1週</text><text x="128" y="136" text-anchor="middle" class="">第2週</text><text x="198" y="136" text-anchor="middle" class="">第3週</text><text x="268" y="136" text-anchor="middle" class="">第4週</text><g data-motion="fade" data-delay="200" data-duration="100"><circle cx="58.0" cy="87.6" r="3" class="mark" /><circle cx="128.0" cy="66.1" r="3" class="mark" /><circle cx="198.0" cy="71.5" r="3" class="mark" /><circle cx="268.0" cy="37.2" r="3" class="mark" /><circle cx="268.0" cy="37.2" r="6" class="point-active" /><g class="callout" transform="translate(268 13.170000000000002)"><rect x="-41" y="-13" width="82" height="25" rx="4" class="callout-bg"/><text x="0" y="4" text-anchor="middle" class="callout-value">835 件</text></g><circle cx="58.0" cy="87.6" r="13" class="point-hit" data-value="320"/><circle cx="128.0" cy="66.1" r="13" class="point-hit" data-value="540"/><circle cx="198.0" cy="71.5" r="13" class="point-hit" data-value="485"/><circle cx="268.0" cy="37.2" r="13" class="point-hit" data-value="835"/></g><path class="axis" d="M36 119H301"/></svg></div><figcaption>折れ線を描いてから点と吹き出しを表示。ポインターか週ボタンで値を切り替える。</figcaption></figure>
+  <div class="plot-controls" data-enhance hidden aria-label="週を選択"><button type="button" class="button" data-point-choice aria-pressed="false">第1週</button><button type="button" class="button" data-point-choice aria-pressed="false">第2週</button><button type="button" class="button" data-point-choice aria-pressed="false">第3週</button><button type="button" class="button" data-point-choice aria-pressed="true">第4週</button><output class="visually-hidden" aria-live="polite">第4週 835 件</output></div><details><summary>データを表示</summary><div class="table-scroll"><table class="data-table"><thead><tr><th scope="col">週</th><th scope="col">件数</th></tr></thead><tbody><tr><th scope="row">第1週</th><td>320</td></tr><tr><th scope="row">第2週</th><td>540</td></tr><tr><th scope="row">第3週</th><td>485</td></tr><tr><th scope="row">第4週</th><td>835</td></tr></tbody></table></div></details>
+</article>
+
+<article class="card" id="chart-10" aria-labelledby="title-10" data-playable>
+  <header class="card-head"><h3 id="title-10"><span class="num">10</span>ヒートマップ</h3><button type="button" class="button" data-enhance data-replay hidden aria-label="ヒートマップのアニメーションを再生">再生</button></header>
+  <figure><div class="plot"><table class="heat" aria-label="週・曜日別の依頼件数"><thead><tr><th scope="col">週</th><th scope="col">月</th><th scope="col">火</th><th scope="col">水</th><th scope="col">木</th><th scope="col">金</th></tr></thead><tbody data-motion="shade"><tr><th scope="row">1</th><td data-band="1">2</td><td data-band="2">7</td><td data-band="3">10</td><td data-band="4">12</td><td data-band="2">6</td></tr><tr><th scope="row">2</th><td data-band="2">4</td><td data-band="3">8</td><td data-band="4">13</td><td data-band="3">10</td><td data-band="2">7</td></tr><tr><th scope="row">3</th><td data-band="1">2</td><td data-band="2">5</td><td data-band="2">7</td><td data-band="3">9</td><td data-band="1">3</td></tr><tr><th scope="row">4</th><td data-band="2">5</td><td data-band="3">9</td><td data-band="4">12</td><td data-band="4">14</td><td data-band="3">8</td></tr></tbody></table></div><div class="legend"><span><span class="swatch" style="--swatch:var(--heat-1)" aria-hidden="true"></span>0–3</span><span><span class="swatch" style="--swatch:var(--heat-2)" aria-hidden="true"></span>4–7</span><span><span class="swatch" style="--swatch:var(--heat-3)" aria-hidden="true"></span>8–11</span><span><span class="swatch" style="--swatch:var(--heat-4)" aria-hidden="true"></span>12 以上</span></div><figcaption>依頼件数を濃淡と実数で表示。マスはまとめてフェード。</figcaption></figure>
+
+</article>
+
+<article class="card" id="chart-11" aria-labelledby="title-11" data-playable>
+  <header class="card-head"><h3 id="title-11"><span class="num">11</span>オドメーター</h3><button type="button" class="button" data-enhance data-replay hidden aria-label="オドメーターのアニメーションを再生">再生</button></header>
+  <figure><div class="plot"><div class="metric"><span>累計利用者数</span><div class="digits value" aria-hidden="true"><span class="drum"><span class="drum-track" style="--digit-offset:-3.36em" data-motion="drum" data-delay="0"><span>0</span><span>1</span><span>2</span><span>3</span></span></span><span class="drum"><span class="drum-track" style="--digit-offset:-8.96em" data-motion="drum" data-delay="50"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></span></span><span class="drum"><span class="drum-track" style="--digit-offset:-6.72em" data-motion="drum" data-delay="100"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></span></span><span class="drum"><span class="drum-track" style="--digit-offset:-4.48em" data-motion="drum" data-delay="150"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span></span></span>
+<span class="suffix">人</span></div><p class="visually-hidden">3,864 人</p><p class="state-line">6月30日現在</p></div></div><figcaption>ドラムが 0000 から 3864 まで回転する。</figcaption></figure>
+  <details><summary>データを表示</summary><div class="table-scroll"><table class="data-table"><thead><tr><th scope="col">集計日</th><th scope="col">累計利用者数</th></tr></thead><tbody><tr><th scope="row">6月30日</th><td>3,864 人</td></tr></tbody></table></div></details>
+</article>
+
+<article class="card" id="chart-12" aria-labelledby="title-12" data-playable>
+  <header class="card-head"><h3 id="title-12"><span class="num">12</span>積み上げ棒</h3><button type="button" class="button" data-enhance data-replay hidden aria-label="積み上げ棒のアニメーションを再生">再生</button></header>
+  <figure><div class="plot"><svg class="" viewBox="0 0 320 150" aria-hidden="true"><text x="30" y="123.0" text-anchor="end" class="">0</text><path class="gridline" d="M36 71H301"/><text x="30" y="75.0" text-anchor="end" class="">50</text><path class="gridline" d="M36 23H301"/><text x="30" y="27.0" text-anchor="end" class="">100</text><text x="38" y="12" text-anchor="start" class="unit">件</text><rect class="mark" x="55" y="88.28" width="42" height="30.72" data-motion="grow" data-delay="0"/><rect class="stack-partner" x="55" y="76.76" width="42" height="11.52" data-motion="grow" data-delay="50"/><rect class="stack-other" x="55" y="71" width="42" height="5.76" data-motion="grow" data-delay="100"/><text x="76" y="63.0" text-anchor="middle" class="strong">50</text><text x="76" y="137" text-anchor="middle" class="">4月</text><rect class="mark" x="143" y="79.64" width="42" height="39.36" data-motion="grow" data-delay="0"/><rect class="stack-partner" x="143" y="66.2" width="42" height="13.44" data-motion="grow" data-delay="50"/><rect class="stack-other" x="143" y="58.52" width="42" height="7.68" data-motion="grow" data-delay="100"/><text x="164" y="50.52" text-anchor="middle" class="strong">63</text><text x="164" y="137" text-anchor="middle" class="">5月</text><rect class="mark" x="231" y="71.96" width="42" height="47.04" data-motion="grow" data-delay="0"/><rect class="stack-partner" x="231" y="52.76" width="42" height="19.2" data-motion="grow" data-delay="50"/><rect class="stack-other" x="231" y="42.2" width="42" height="10.56" data-motion="grow" data-delay="100"/><text x="252" y="34.2" text-anchor="middle" class="strong">80</text><text x="252" y="137" text-anchor="middle" class="">6月</text><path class="axis" d="M36 119H301"/></svg></div><div class="legend"><span><span class="swatch " aria-hidden="true"></span>自社</span><span><span class="swatch stack-partner" aria-hidden="true"></span>協力先</span><span><span class="swatch stack-other" aria-hidden="true"></span>その他</span></div><figcaption>内訳は段ごとにまとめて出し、合計は先に表示。</figcaption></figure>
+  <details><summary>データを表示</summary><div class="table-scroll"><table class="data-table"><thead><tr><th scope="col">月</th><th scope="col">自社（件）</th><th scope="col">協力先（件）</th><th scope="col">その他（件）</th><th scope="col">合計（件）</th></tr></thead><tbody><tr><th scope="row">4月</th><td>32</td><td>12</td><td>6</td><td>50</td></tr><tr><th scope="row">5月</th><td>41</td><td>14</td><td>8</td><td>63</td></tr><tr><th scope="row">6月</th><td>49</td><td>20</td><td>11</td><td>80</td></tr></tbody></table></div></details>
+</article></div></section><section class="group" id="context" aria-labelledby="context-title"><header class="section-head"><span class="range">13–16</span><h2 id="context-title">基準と強調</h2></header><div class="gallery">
+<article class="card" id="chart-13" aria-labelledby="title-13" data-playable>
+  <header class="card-head"><h3 id="title-13"><span class="num">13</span>前年比の重ね表示</h3><button type="button" class="button" data-enhance data-replay hidden aria-label="前年比の重ね表示のアニメーションを再生">再生</button></header>
+  <figure><div class="plot"><svg class="" viewBox="0 0 320 150" aria-hidden="true"><text x="30" y="123.0" text-anchor="end" class="">0</text><path class="gridline" d="M36 71H301"/><text x="30" y="75.0" text-anchor="end" class="">50</text><path class="gridline" d="M36 23H301"/><text x="30" y="27.0" text-anchor="end" class="">100</text><text x="38" y="12" text-anchor="start" class="unit">万円</text><rect class="previous" x="51" y="74.84" width="50" height="44.16" /><rect class="mark" x="60" y="81.56" width="32" height="37.44" data-motion="grow"/><text x="76" y="137" text-anchor="middle" class="">4月</text><rect class="previous" x="139" y="64.28" width="50" height="54.72" /><rect class="mark" x="148" y="53.72" width="32" height="65.28" data-motion="grow"/><text x="164" y="137" text-anchor="middle" class="">5月</text><rect class="previous" x="227" y="50.84" width="50" height="68.16" /><rect class="mark" x="236" y="43.16" width="32" height="75.84" data-motion="grow"/><text x="252" y="137" text-anchor="middle" class="">6月</text><path class="axis" d="M36 119H301"/></svg></div><div class="legend"><span><span class="swatch outline" aria-hidden="true"></span>前年</span><span><span class="swatch " aria-hidden="true"></span>今年</span></div><figcaption>幅広の点線で前年を残し、今年を重ねる。</figcaption></figure>
+  <details><summary>データを表示</summary><div class="table-scroll"><table class="data-table"><thead><tr><th scope="col">月</th><th scope="col">前年（万円）</th><th scope="col">今年（万円）</th></tr></thead><tbody><tr><th scope="row">4月</th><td>46</td><td>39</td></tr><tr><th scope="row">5月</th><td>57</td><td>68</td></tr><tr><th scope="row">6月</th><td>71</td><td>79</td></tr></tbody></table></div></details>
+</article>
+
+<article class="card" id="chart-14" aria-labelledby="title-14" data-playable>
+  <header class="card-head"><h3 id="title-14"><span class="num">14</span>散布図</h3><button type="button" class="button" data-enhance data-replay hidden aria-label="散布図のアニメーションを再生">再生</button></header>
+  <figure><div class="plot"><svg class="" viewBox="0 0 320 150" aria-hidden="true"><text x="30" y="123.0" text-anchor="end" class="">0</text><path class="gridline" d="M36 71H301"/><text x="30" y="75.0" text-anchor="end" class="">50</text><path class="gridline" d="M36 23H301"/><text x="30" y="27.0" text-anchor="end" class="">100</text><text x="38" y="12" text-anchor="start" class="unit">評価点</text><path class="line neutral-line" d="M68.0 91.5 L292.0 45.2" data-motion="fade" data-delay="500" stroke-dasharray="5 4"/><circle cx="68.0" cy="93.1" r="4.5" class="mark" data-motion="fade" data-duration="50" data-delay="0"/><circle cx="100.0" cy="79.6" r="4.5" class="mark" data-motion="fade" data-duration="50" data-delay="50"/><circle cx="125.6" cy="45.1" r="5.5" class="outlier" data-motion="fade" data-duration="50" data-delay="100"/><circle cx="132.0" cy="86.4" r="4.5" class="mark" data-motion="fade" data-duration="50" data-delay="150"/><circle cx="164.0" cy="64.3" r="4.5" class="mark" data-motion="fade" data-duration="50" data-delay="200"/><circle cx="196.0" cy="71.0" r="4.5" class="mark" data-motion="fade" data-duration="50" data-delay="250"/><circle cx="228.0" cy="57.6" r="4.5" class="mark" data-motion="fade" data-duration="50" data-delay="300"/><circle cx="253.6" cy="92.1" r="5.5" class="outlier" data-motion="fade" data-duration="50" data-delay="350"/><circle cx="260.0" cy="45.1" r="4.5" class="mark" data-motion="fade" data-duration="50" data-delay="400"/><circle cx="292.0" cy="49.9" r="4.5" class="mark" data-motion="fade" data-duration="50" data-delay="450"/><text x="36" y="137" text-anchor="middle" class="">0</text><text x="100" y="137" text-anchor="middle" class="">2</text><text x="164" y="137" text-anchor="middle" class="">4</text><text x="228" y="137" text-anchor="middle" class="">6</text><text x="292" y="137" text-anchor="middle" class="">8</text><text x="317" y="137" text-anchor="end" class="unit">時間</text><path class="axis" d="M36 119H301"/></svg></div><div class="legend"><span><span class="swatch " aria-hidden="true"></span>通常値</span><span><span class="swatch outlier-swatch" aria-hidden="true"></span>外れ値</span><span><span class="swatch dash2" aria-hidden="true"></span>傾向線（外れ値を除く）</span></div><figcaption>原点に近い点から X 軸の正方向へ1点ずつ表示し、最後に傾向線をフェードイン。</figcaption></figure>
+  <details><summary>データを表示</summary><div class="table-scroll"><table class="data-table"><thead><tr><th scope="col">作業時間（時間）</th><th scope="col">評価（点）</th><th scope="col">区分</th></tr></thead><tbody><tr><th scope="row">1</th><td>27</td><td>通常値</td></tr><tr><th scope="row">2</th><td>41</td><td>通常値</td></tr><tr><th scope="row">2.8</th><td>77</td><td>外れ値</td></tr><tr><th scope="row">3</th><td>34</td><td>通常値</td></tr><tr><th scope="row">4</th><td>57</td><td>通常値</td></tr><tr><th scope="row">5</th><td>50</td><td>通常値</td></tr><tr><th scope="row">6</th><td>64</td><td>通常値</td></tr><tr><th scope="row">6.8</th><td>28</td><td>外れ値</td></tr><tr><th scope="row">7</th><td>77</td><td>通常値</td></tr><tr><th scope="row">8</th><td>72</td><td>通常値</td></tr></tbody></table></div></details>
+</article>
+
+<article class="card" id="chart-15" aria-labelledby="title-15">
+  <header class="card-head"><h3 id="title-15"><span class="num">15</span>1 系列の強調</h3></header>
+  <figure><div class="plot"><svg class="" viewBox="0 0 320 150" aria-hidden="true"><text x="30" y="123.0" text-anchor="end" class="">0</text><path class="gridline" d="M36 71H301"/><text x="30" y="75.0" text-anchor="end" class="">50</text><path class="gridline" d="M36 23H301"/><text x="30" y="27.0" text-anchor="end" class="">100</text><text x="38" y="12" text-anchor="start" class="unit">件</text><path class="line highlight-line is-active" d="M76.0 86.4 L164.0 67.2 L252.0 45.1" data-highlight-series="0"/><text x="264" y="49.08" text-anchor="start" class="strong">東</text><path class="line highlight-line" d="M76.0 95.0 L164.0 84.4 L252.0 72.9" data-highlight-series="1" stroke-dasharray="6 4"/><text x="264" y="76.92" text-anchor="start" class="strong">西</text><path class="line highlight-line" d="M76.0 101.7 L164.0 95.0 L252.0 88.3" data-highlight-series="2" stroke-dasharray="2 4"/><text x="264" y="92.28" text-anchor="start" class="strong">南</text><text x="76" y="137" text-anchor="middle" class="">4月</text><text x="164" y="137" text-anchor="middle" class="">5月</text><text x="252" y="137" text-anchor="middle" class="">6月</text><path class="axis" d="M36 119H301"/></svg></div><figcaption>系列を選び、線の太さ・色・線種の組み合わせを確認。</figcaption></figure>
+  <div class="plot-controls" data-enhance hidden aria-label="強調する系列"><button type="button" class="button" data-series-choice="0" aria-pressed="true">東</button><button type="button" class="button" data-series-choice="1" aria-pressed="false">西</button><button type="button" class="button" data-series-choice="2" aria-pressed="false">南</button><output class="visually-hidden" aria-live="polite">強調 東</output></div><details><summary>データを表示</summary><div class="table-scroll"><table class="data-table"><thead><tr><th scope="col">月</th><th scope="col">東（件）</th><th scope="col">西（件）</th><th scope="col">南（件）</th></tr></thead><tbody><tr><th scope="row">4月</th><td>34</td><td>25</td><td>18</td></tr><tr><th scope="row">5月</th><td>54</td><td>36</td><td>25</td></tr><tr><th scope="row">6月</th><td>77</td><td>48</td><td>32</td></tr></tbody></table></div></details>
+</article>
+
+<article class="card" id="chart-16" aria-labelledby="title-16" data-playable>
+  <header class="card-head"><h3 id="title-16"><span class="num">16</span>目標ライン</h3><button type="button" class="button" data-enhance data-replay hidden aria-label="目標ラインのアニメーションを再生">再生</button></header>
+  <figure><div class="plot"><svg class="" viewBox="0 0 320 150" aria-hidden="true"><text x="30" y="123.0" text-anchor="end" class="">0</text><path class="gridline" d="M36 71H301"/><text x="30" y="75.0" text-anchor="end" class="">50</text><path class="gridline" d="M36 23H301"/><text x="30" y="27.0" text-anchor="end" class="">100</text><text x="38" y="12" text-anchor="start" class="unit">件</text><rect class="goal-unreached" x="53" y="67.16" width="46" height="51.84" data-motion="grow"/><text x="76" y="83.16" text-anchor="middle" class="strong">未達 54</text><text x="76" y="137" text-anchor="middle" class="">4月</text><rect class="goal-unreached" x="141" y="55.64" width="46" height="63.36" data-motion="grow"/><text x="164" y="71.64" text-anchor="middle" class="strong">未達 66</text><text x="164" y="137" text-anchor="middle" class="">5月</text><rect class="mark" x="229" y="34.52" width="46" height="84.48" data-motion="grow"/><text x="252" y="26.52000000000001" text-anchor="middle" class="strong">達成 88</text><text x="252" y="137" text-anchor="middle" class="">6月</text><path class="target" d="M36 47H301"/><text x="41" y="42.0" text-anchor="start" class="strong">目標 75</text><path class="axis" d="M36 119H301"/></svg></div><div class="legend"><span><span class="swatch " aria-hidden="true"></span>達成</span><span><span class="swatch brand-muted" aria-hidden="true"></span>未達</span></div><figcaption>達成はブランド色、未達は同じブランドの淡色。判定は文言でも示す。</figcaption></figure>
+  <details><summary>データを表示</summary><div class="table-scroll"><table class="data-table"><thead><tr><th scope="col">月</th><th scope="col">実績（件）</th><th scope="col">目標（件）</th><th scope="col">判定</th></tr></thead><tbody><tr><th scope="row">4月</th><td>54</td><td>75</td><td>未達</td></tr><tr><th scope="row">5月</th><td>66</td><td>75</td><td>未達</td></tr><tr><th scope="row">6月</th><td>88</td><td>75</td><td>達成</td></tr></tbody></table></div></details>
+</article></div></section>
+<section class="changes" id="changes" aria-labelledby="changes-title">
+  <h2 id="changes-title">参照例からの調整</h2>
+  <p>参照例の演出と Fluent 2 の指針が競合する箇所を中心に、採用した見せ方と理由をまとめました。</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="参照例と今回の調整の比較表">
+    <table class="changes-table"><thead><tr><th scope="col">作例</th><th scope="col">参照例</th><th scope="col">この HTML での調整</th><th scope="col">理由</th></tr></thead>
+      <tbody><tr><th scope="row">全作例</th><td>オレンジとベージュを中心にした統一配色。</td><td>ニュートラルを土台にし、グラフはブランド色とその濃淡、補助のグレーを組み合わせる。</td><td>比較や状態は、色に加えてラベル・数値・データ表でも伝える。</td></tr><tr><th scope="row"><a href="#chart-04">04 KPI カード</a></th><td>数値を数え上げ、前月比を後から表示。</td><td>売上を数え上げる。前月比と読み上げ・データ表の確定値は先に表示する。</td><td>演出中でも、数値をすぐ確認する方法を残す。</td></tr><tr><th scope="row"><a href="#chart-07">07 増減バッジ</a></th><td>増加時に矢印を跳ねさせる。</td><td>バッジは矢印と文言で示し、件数を0件から数え上げながら横に推移を描く。</td><td>動きは推移を伝える部分に使い、バッジは読み取りやすい状態を保つ。</td></tr><tr><th scope="row"><a href="#chart-08">08 順位の入れ替え</a></th><td>項目が追い越す様子を動きで見せる。</td><td>利用者の期間切替に応じて短く移動し、順位の数字も更新する。</td><td>動きがどの操作の結果か分かり、ボタンのフォーカスも維持できる。</td></tr><tr><th scope="row"><a href="#chart-09">09 ツールチップ</a></th><td>線をポインターでなぞって値を表示。</td><td>折れ線を描いたあとに点と吹き出しを出し、ポインター・キーボード・タッチで値を確認できるようにする。全数値は表にある。</td><td>細かな値を複数の操作方法で確認できるようにする。</td></tr><tr><th scope="row"><a href="#chart-10">10 ヒートマップ</a></th><td>色の濃さに応じてマスを点灯。</td><td>数量の順序をブランド色の濃淡で表し、実数を併記する。動きは表全体のフェードにまとめる。</td><td>色だけに頼らず、密集したマスの個別の点灯を避ける。</td></tr><tr><th scope="row"><a href="#chart-11">11 オドメーター</a></th><td>数字のドラムを回転させる。</td><td>各桁を 0 から回転させる。モーション低減時は確定値を表示する。</td><td>回転の演出と、数値をすぐ読み取れる表示の両方に対応する。</td></tr><tr><th scope="row"><a href="#chart-12">12 積み上げ棒</a></th><td>内訳を下から一段ずつ積む。</td><td>自社はブランド色、協力先は同系色の濃淡、その他は散布図の外れ値と同じグレーで示す。</td><td>合計を先に表示し、各段の内訳は凡例と表で確認できるようにする。</td></tr><tr><th scope="row"><a href="#chart-14">14 散布図</a></th><td>点を一つずつ出し、最後に傾向線を描く。</td><td>点は原点側から順に表示する。外れ値はライト・ダークとも colorNeutralForeground4 で塗り、全点の後で外れ値を除いて求めた傾向線を表示する。</td><td>点の出る順序を X 軸にそろえ、観測値を見てから傾向を読めるようにする。</td></tr><tr><th scope="row"><a href="#chart-15">15 1 系列の強調</a></th><td>主な線だけに色を付け、ほかの線を薄くする。</td><td>選択した線は太さとブランド色で示す。ほかの線にも必要なコントラストを保ち、線種と系列名を添える。</td><td>強調の有無や系列の違いを、色以外の手掛かりでも確認できる。</td></tr><tr><th scope="row"><a href="#chart-16">16 目標ライン</a></th><td>目標を超えた棒の色を変える。</td><td>達成はブランド色、未達はドーナツの残りと同じブランドの淡色で示す。棒には判定、目標線には数値を添える。</td><td>目標と実績を比べやすくし、色だけでものを判断しなくてよいようにする。</td></tr></tbody>
+    </table>
+  </div>
+</section>
+</main>
+<footer class="wrap sources">
+  <nav aria-label="出典">
+    <a href="https://x.com/ClaudeCode_UT/status/2127534402506981471/video/1">数字とグラフが伝わる動き16選</a>
+    <a href="https://fluent2.microsoft.design/motion">Fluent 2 のモーション指針</a>
+    <a href="https://fluent2.microsoft.design/color">Fluent 2 の配色指針</a>
+    <a href="https://fluent2.microsoft.design/components/web/react/core/tooltip/usage">Fluent 2 のツールチップ指針</a>
+  </nav>
+</footer>
+<script>
+"use strict";
+const root = document.documentElement;
+const theme = document.querySelector("#theme");
+const speed = document.querySelector("#speed");
+const replayVisible = document.querySelector("#replay-visible");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+const activeAnimations = new Map();
+const activeCounters = new Map();
+const previews = [...document.querySelectorAll("[data-playable]")];
+const tokens = getComputedStyle(root);
+const normalDuration = parseFloat(tokens.getPropertyValue("--durationNormal"));
+const slowDuration = parseFloat(tokens.getPropertyValue("--durationSlower"));
+const easing = tokens.getPropertyValue("--curveEasyEase").trim();
+const times = { normal: normalDuration, slow: slowDuration };
+const numberFormat = new Intl.NumberFormat("ja-JP");
+document.querySelectorAll("[data-enhance]").forEach(element => { element.hidden = false; });
+
+function countTo(target) {
+  cancelAnimationFrame(activeCounters.get(target) ?? 0);
+  const total = Number(target.dataset.countValue);
+  const duration = times[speed.value];
+  const start = performance.now();
+  target.textContent = "0";
+  function update(now) {
+    const elapsed = Math.min((now - start) / duration, 1);
+    const progress = elapsed * elapsed * (3 - 2 * elapsed);
+    target.textContent = numberFormat.format(Math.round(total * progress));
+    if (elapsed < 1) {
+      activeCounters.set(target, requestAnimationFrame(update));
+    } else {
+      activeCounters.delete(target);
+    }
+  }
+  activeCounters.set(target, requestAnimationFrame(update));
+}
+
+function animate(target, frames, delay = 0, baseDuration = normalDuration) {
+  if (reduce.matches) return;
+  activeAnimations.get(target)?.cancel();
+  const scale = times[speed.value] / normalDuration;
+  const animation = target.animate(frames, {
+    duration: baseDuration * scale,
+    delay: delay * scale,
+    easing,
+    fill: "backwards",
+  });
+  activeAnimations.set(target, animation);
+  const clear = () => {
+    if (activeAnimations.get(target) === animation) activeAnimations.delete(target);
+  };
+  animation.addEventListener("finish", clear, { once: true });
+  animation.addEventListener("cancel", clear, { once: true });
+}
+
+function replay(card) {
+  if (reduce.matches) return;
+  for (const mark of card.querySelectorAll("[data-motion]")) {
+    const kind = mark.dataset.motion;
+    let frames;
+    if (kind === "count") {
+      countTo(mark);
+      continue;
+    } else if (kind === "drum") {
+      frames = [{ transform: "translateY(0)" }, { transform: "translateY(" + mark.style.getPropertyValue("--digit-offset") + ")" }];
+    } else if (kind === "grow") {
+      frames = [{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }];
+    } else if (kind === "grow-x") {
+      frames = [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }];
+    } else if (kind === "trace") {
+      frames = [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }];
+    } else if (kind === "arc") {
+      frames = [
+        { strokeDasharray: (mark.dataset.from || 0) + " 100" },
+        { strokeDasharray: mark.getAttribute("stroke-dasharray") },
+      ];
+    } else if (kind === "needle") {
+      frames = [
+        { transform: "rotate(" + mark.dataset.angleFrom + "deg)" },
+        { transform: "rotate(" + mark.dataset.angleTo + "deg)" },
+      ];
+    } else if (kind === "shade" || kind === "fade") {
+      frames = [{ opacity: kind === "fade" ? 0 : 0.4 }, { opacity: 1 }];
+    } else {
+      continue;
+    }
+    animate(mark, frames, Number(mark.dataset.delay || 0), Number(mark.dataset.duration || normalDuration));
+  }
+}
+
+const observer = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
+  for (const { target, intersectionRatio } of entries) {
+    if (intersectionRatio < 0.45) continue;
+    observer.unobserve(target);
+    replay(target.closest("[data-playable]"));
+  }
+}, { threshold: 0.45 }) : null;
+
+function playCard(card) {
+  observer?.unobserve(card.querySelector(".plot"));
+  replay(card);
+}
+
+for (const card of previews) {
+  const button = card.querySelector("[data-replay]");
+  button.addEventListener("click", () => playCard(card));
+  observer?.observe(card.querySelector(".plot"));
+}
+
+theme.addEventListener("change", () => { root.dataset.theme = theme.value; });
+
+function syncReducedMotion() {
+  if (reduce.matches) {
+    for (const animation of activeAnimations.values()) animation.cancel();
+    activeAnimations.clear();
+    for (const [target, frame] of activeCounters) {
+      cancelAnimationFrame(frame);
+      target.textContent = numberFormat.format(Number(target.dataset.countValue));
+    }
+    activeCounters.clear();
+  }
+  document.querySelector("#reduce-note").hidden = !reduce.matches;
+  speed.disabled = reduce.matches;
+  replayVisible.disabled = reduce.matches;
+  document.querySelectorAll("[data-replay]").forEach(button => { button.disabled = reduce.matches; });
+}
+reduce.addEventListener("change", syncReducedMotion);
+syncReducedMotion();
+
+replayVisible.addEventListener("click", () => {
+  const top = Math.max(0, document.querySelector(".toolbar").getBoundingClientRect().bottom);
+  const visible = previews.filter(card => {
+    const plot = card.querySelector(".plot").getBoundingClientRect();
+    return Math.min(plot.bottom, innerHeight) - Math.max(plot.top, top) >= plot.height * 0.45;
+  });
+  visible.forEach(playCard);
+  const status = document.querySelector("#preview-status");
+  status.textContent = visible.length ? visible.length + " 件を再生しました。" : "画面内に再生できる作例がありません。";
+  status.hidden = false;
+});
+
+// 並べ替え前後の座標を比べ、同じ行を短く移動する。
+const rank = document.querySelector("#chart-08");
+const rankRows = [...rank.querySelectorAll(".rank li")];
+const rankButton = rank.querySelector("[data-rank-toggle]");
+rankButton.addEventListener("click", () => {
+  const current = rankButton.getAttribute("aria-pressed") !== "true";
+  const field = current ? "current" : "previous";
+  const from = new Map(rankRows.map(row => [row, row.getBoundingClientRect().top]));
+  const sorted = rankRows.toSorted((a, b) => Number(b.dataset[field]) - Number(a.dataset[field]));
+  for (const [index, row] of sorted.entries()) {
+    activeAnimations.get(row)?.cancel();
+    row.querySelector("[data-rank-place]").textContent = index + 1;
+    row.querySelector("[data-rank-value]").textContent = row.dataset[field];
+    row.querySelector(".rank-fill").style.width = row.dataset[field] + "%";
+    row.parentElement.append(row);
+  }
+  for (const row of sorted) {
+    const delta = from.get(row) - row.getBoundingClientRect().top;
+    if (delta !== 0) {
+      animate(row, [{ transform: "translateY(" + delta + "px)" }, { transform: "translateY(0)" }]);
+    }
+  }
+  rankButton.setAttribute("aria-pressed", String(current));
+  rank.querySelector("[data-rank-state]").textContent = current ? "今期" : "前期";
+});
+
+// SVG のホバーとネイティブボタンの選択を同じ値表示につなぐ。
+const tooltip = document.querySelector("#chart-09");
+const pointButtons = [...tooltip.querySelectorAll("[data-point-choice]")];
+const pointMarkers = [...tooltip.querySelectorAll(".point-hit")];
+const tooltipPlot = tooltip.querySelector("svg");
+const callout = tooltip.querySelector(".callout");
+const marker = tooltip.querySelector(".point-active");
+let currentPoint = 3;
+
+function selectPoint(index) {
+  if (index === currentPoint) return;
+  currentPoint = index;
+  const point = pointMarkers[index];
+  const x = Number(point.getAttribute("cx"));
+  const y = Number(point.getAttribute("cy"));
+  callout.setAttribute("transform", "translate(" + Math.max(82, Math.min(x, 270)) + " " + Math.max(21, y - 24) + ")");
+  marker.setAttribute("cx", x);
+  marker.setAttribute("cy", y);
+  callout.querySelector("text").textContent = point.dataset.value + " 件";
+  pointButtons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
+  tooltip.querySelector("output").textContent = pointButtons[index].textContent + " " + point.dataset.value + " 件";
+}
+
+pointButtons.forEach((button, i) => {
+  button.addEventListener("click", () => selectPoint(i));
+  button.addEventListener("focus", () => selectPoint(i));
+  button.addEventListener("keydown", event => {
+    const delta = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+    if (delta === 0) return;
+    event.preventDefault();
+    pointButtons[(i + delta + pointButtons.length) % pointButtons.length].focus();
+  });
+});
+pointMarkers.forEach((point, i) => point.addEventListener("pointerdown", () => selectPoint(i)));
+tooltipPlot.addEventListener("pointermove", event => {
+  if (event.pointerType !== "mouse") return;
+  const matrix = tooltipPlot.getScreenCTM();
+  if (!matrix) return;
+  const { x } = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+  const nearest = pointMarkers.reduce((best, point, i) => {
+    const distance = Math.abs(Number(point.getAttribute("cx")) - x);
+    return distance < best.distance ? { distance, i } : best;
+  }, { distance: Infinity, i: 0 });
+  selectPoint(nearest.i);
+});
+
+const highlight = document.querySelector("#chart-15");
+const seriesButtons = [...highlight.querySelectorAll("[data-series-choice]")];
+const seriesLines = [...highlight.querySelectorAll("[data-highlight-series]")];
+seriesButtons.forEach(button => {
+  button.addEventListener("click", () => {
+    for (const line of seriesLines) {
+      activeAnimations.get(line)?.cancel();
+      const selected = line.dataset.highlightSeries === button.dataset.seriesChoice;
+      line.classList.toggle("is-active", selected);
+      if (selected) animate(line, [{ strokeWidth: 2 }, { strokeWidth: 4 }]);
+    }
+    seriesButtons.forEach(candidate => candidate.setAttribute("aria-pressed", String(candidate === button)));
+    highlight.querySelector("output").textContent = "強調 " + button.textContent;
+  });
+});
+
+</script>
+</body>
+</html>

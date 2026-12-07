@@ -1,0 +1,12 @@
+{
+  "name": "course",
+  "version": "0.1.2",
+  "description": "Wiki の知識をもとに、同梱の fluent2-html-replica を使って演習と修了クイズのある HTML 教材を作成する。",
+  "author": { "name": "to884" },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "info-hive course",
+    "shortDescription": "Wiki の知識から操作して学べる教材を作る",
+    "defaultPrompt": ["$course:create"]
+  }
+}
