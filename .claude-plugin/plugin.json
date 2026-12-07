@@ -1,7 +1,17 @@
 {
   "name": "course",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "description": "作成者が指定したテーマと Wiki の知識をもとに、操作と修了クイズを含む日本語教材を作成する。",
+  "metadata": {
+    "bundledSkills": {
+      "fluent2-html-replica": {
+        "version": "0.2.1",
+        "source": "https://github.com/to884/fluent2-html-replica",
+        "commit": "dc903d75e8bce383fad09bdf4766287356b4d604",
+        "path": "vendor/fluent2-html-replica"
+      }
+    }
+  },
   "author": {
     "name": "to884"
   }

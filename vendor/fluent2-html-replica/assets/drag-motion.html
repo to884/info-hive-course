@@ -1,0 +1,1548 @@
+<!doctype html>
+<!-- MIT. Fluent UI のトークンは Microsoft Corporation (MIT)。ライセンスはスキルの LICENSE と THIRD-PARTY-NOTICES.txt を参照。 -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ドラッグ操作の16作例 | Fluent 2</title>
+<style>
+  /* Fluent Web light/dark tokens from @fluentui/tokens (MIT, Microsoft). */
+  :root {
+    color-scheme: light dark;
+    font-family: "Segoe UI", "Segoe UI Web (West European)", system-ui, sans-serif;
+    line-height: 1.5;
+    --colorNeutralBackground1: light-dark(#fff, #292929);
+    --colorNeutralBackground1Hover: light-dark(#f5f5f5, #3d3d3d);
+    --colorNeutralBackground3: light-dark(#f5f5f5, #141414);
+    --colorNeutralBackground4: light-dark(#f0f0f0, #0a0a0a);
+    --colorNeutralForeground1: light-dark(#242424, #fff);
+    --colorNeutralForeground2: light-dark(#424242, #d6d6d6);
+    --colorNeutralStroke2: light-dark(#e0e0e0, #525252);
+    --colorNeutralStrokeAccessible: light-dark(#616161, #adadad);
+    --colorStrokeFocus2: light-dark(#000, #fff);
+    --colorNeutralForegroundOnBrand: #fff;
+    --colorBrandBackground: light-dark(#0f6cbd, #115ea3);
+    --colorBrandBackgroundHover: light-dark(#115ea3, #0f6cbd);
+    --colorBrandForeground2: light-dark(#115ea3, #62abf5);
+    --colorBrandBackground2: light-dark(#ebf3fc, #082338);
+    --colorBrandStroke1: light-dark(#0f6cbd, #479ef5);
+    --colorStatusDangerBackground1: light-dark(#fdf3f4, #3b0509);
+    --colorStatusDangerForeground1: light-dark(#b10e1c, #dc626d);
+    --colorStatusDangerBorder1: light-dark(#eeacb2, #c50f1f);
+    --shadow4: 0 0 2px light-dark(#0000001f, #0000003d), 0 2px 4px light-dark(#00000024, #00000047);
+    --shadow8: 0 0 2px light-dark(#0000001f, #0000003d), 0 4px 8px light-dark(#00000024, #00000047);
+    --durationNormal: 200ms;
+    --durationSlow: 300ms;
+    --durationUltraSlow: 500ms;
+    --durationFaster: 100ms;
+    --curveEasyEase: cubic-bezier(.33, 0, .67, 1);
+    --curveDecelerateMid: cubic-bezier(0, 0, 0, 1);
+    --radius: 6px;
+    --radius-surface: 8px;
+    color: var(--colorNeutralForeground1);
+    background: var(--colorNeutralBackground3);
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; }
+  a { color: var(--colorBrandForeground2); text-underline-offset: .18em; }
+  button, select, input { font: inherit; }
+  button, select {
+    min-height: 36px;
+    border: 1px solid var(--colorNeutralStrokeAccessible);
+    border-radius: var(--radius);
+    padding: 6px 12px;
+    background: var(--colorNeutralBackground1);
+    color: inherit;
+  }
+  button { cursor: pointer; }
+  button:not(:disabled):hover, select:hover { background: var(--colorNeutralBackground1Hover); }
+  button:disabled { opacity: .55; cursor: default; }
+  :focus-visible { outline: 2px solid var(--colorStrokeFocus2); outline-offset: 2px; }
+  .frame { width: min(72rem, 100% - 48px); margin-inline: auto; }
+  .masthead {
+    background: var(--colorNeutralBackground1);
+    border-bottom: 1px solid var(--colorNeutralStroke2);
+  }
+  .masthead .frame {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px 18px; min-height: 60px; padding-block: 8px;
+  }
+  .masthead label { display: inline-flex; align-items: center; gap: 8px; font-size: .875rem; }
+  main { padding-block: 32px 24px; }
+  h1, h2, p { margin: 0; }
+  h1 { font-size: clamp(1.7rem, 4vw, 2.5rem); line-height: 1.2; }
+  h2 { line-height: 1.25; }
+  .intro p { margin-top: 8px; color: var(--colorNeutralForeground2); }
+  .layout {
+    display: grid; grid-template-columns: 228px minmax(0, 1fr);
+    align-items: start; gap: 24px; margin-top: 24px;
+  }
+  .catalog, .player {
+    background: var(--colorNeutralBackground1);
+    border: 1px solid var(--colorNeutralStroke2);
+    border-radius: var(--radius-surface);
+    min-width: 0;
+  }
+  .catalog { padding: 10px; }
+  .catalog h2 { font-size: .875rem; margin: 5px 8px 8px; }
+  .catalog ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .catalog a {
+    display: grid; grid-template-columns: 2em 1fr; align-items: center;
+    min-height: 36px; padding: 5px 8px; border-radius: var(--radius);
+    font-size: .875rem; color: var(--colorNeutralForeground1); text-decoration: none;
+  }
+  .catalog a:hover { background: var(--colorNeutralBackground1Hover); }
+  .catalog [aria-current="true"], .phase [aria-pressed="true"] {
+    color: var(--colorBrandForeground2); background: var(--colorBrandBackground2);
+    font-weight: 600;
+  }
+  .catalog span, #position { font-variant-numeric: tabular-nums; }
+  .mobile-picker { display: none; }
+  .player { padding: clamp(12px, 2.4vw, 24px); scroll-margin-block: 12px; }
+  .player-head { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: end; justify-content: space-between; }
+  #position { color: var(--colorBrandForeground2); font-size: .875rem; font-weight: 600; }
+  #example-title { margin-top: 3px; font-size: clamp(1.3rem, 3vw, 1.65rem); }
+  #description { margin-top: 8px; color: var(--colorNeutralForeground2); }
+  .transport, .phase, .actions, .pager {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  }
+  .transport label { display: inline-flex; align-items: center; min-height: 36px; gap: 5px; padding-inline: 2px; }
+  input[type="checkbox"] { inline-size: 17px; block-size: 17px; accent-color: var(--colorBrandBackground); }
+  button.primary {
+    color: var(--colorNeutralForegroundOnBrand); background: var(--colorBrandBackground);
+    border-color: transparent; font-weight: 600;
+  }
+  button.primary:not(:disabled):hover { background: var(--colorBrandBackgroundHover); }
+  .phase { margin-block: 16px 8px; gap: 6px; font-size: .875rem; }
+  .phase button { border-color: transparent; }
+  .phase button[aria-pressed="true"] { border-color: var(--colorBrandStroke1); }
+  #stage {
+    position: relative; isolation: isolate;
+    min-height: 300px; padding: clamp(12px, 2.5vw, 28px);
+    border: 1px solid var(--colorNeutralStroke2); border-radius: var(--radius-surface);
+    background: var(--colorNeutralBackground3); display: grid; align-content: center;
+  }
+  .scene { width: 100%; max-width: 600px; margin-inline: auto; min-width: 0; }
+  .scene.narrow { max-width: 425px; }
+  .columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+  .panel, .target {
+    min-width: 0; padding: 10px; border: 1px solid var(--colorNeutralStroke2);
+    border-radius: var(--radius); background: var(--colorNeutralBackground1);
+  }
+  .lane { min-height: 140px; background: var(--colorNeutralBackground4); }
+  .label { display: block; font-size: .875rem; font-weight: 600; margin-bottom: 8px; }
+  .stack, [data-seat] { display: grid; gap: 8px; min-width: 0; }
+  [data-seat]:empty::after { content: attr(data-empty); color: var(--colorNeutralForeground2); font-size: .82rem; }
+  .item {
+    min-width: 0; min-height: 46px; display: flex; gap: 8px; align-items: center;
+    overflow-wrap: anywhere; border: 1px solid var(--colorNeutralStroke2);
+    border-radius: var(--radius); padding: 8px 10px;
+    background: var(--colorNeutralBackground1); box-shadow: var(--shadow4);
+  }
+  .item .text { min-width: 0; }
+  .item strong, .item small { display: block; }
+  .item small { color: var(--colorNeutralForeground2); }
+  .icon { display: inline-grid; place-items: center; flex: 0 0 16px; width: 16px; height: 18px; }
+  .icon svg { width: 16px; height: 16px; }
+  [data-grab] { cursor: grab; touch-action: none; user-select: none; }
+  [data-grab][data-held], .dragging { cursor: grabbing; }
+  [data-held] { border-style: dashed; box-shadow: none; background: var(--colorNeutralBackground4); }
+  [data-held] > * { opacity: .42; }
+  .lane:has([data-held][data-placeholder]) {
+    border-style: dashed; outline: none;
+  }
+  [data-held][data-placeholder] {
+    height: var(--placeholder-height);
+    background: transparent; border: 1px solid transparent;
+  }
+  [data-held][data-placeholder] > * { display: none; }
+  [data-held][data-placeholder]::after { content: "元の位置"; font-size: .875rem; color: inherit; }
+  [data-over], .is-selected, .lifted, .lane:has([data-held][data-placeholder]) {
+    color: var(--colorBrandForeground2); background: var(--colorBrandBackground2);
+    border-color: var(--colorBrandStroke1);
+  }
+  .lifted { box-shadow: var(--shadow8); }
+  .drop-box { border-style: dashed; min-height: 96px; }
+  .invalid { border-style: dashed; color: var(--colorNeutralForeground2); min-height: 96px; }
+  .invalid[data-over], .danger[data-over] {
+    background: var(--colorStatusDangerBackground1); color: var(--colorStatusDangerForeground1);
+    border-color: var(--colorStatusDangerBorder1);
+  }
+  .drop-note {
+    display: block; min-height: 1.4em; font-size: .83rem; margin-top: 7px;
+    color: var(--colorNeutralForeground2); overflow-wrap: anywhere;
+  }
+  [data-over] > .drop-note, [data-over] > .label { color: inherit; }
+  .reorder-list.panel {
+    --row-gap: 24px;
+    position: relative; display: grid; gap: var(--row-gap); padding-block: var(--row-gap);
+  }
+  .reorder-row { position: relative; min-width: 0; }
+  .insert {
+    position: absolute; inset: auto 0 100%; height: var(--row-gap);
+    display: flex; align-items: center; color: var(--colorBrandForeground2);
+    font-size: .72rem; background: transparent;
+  }
+  .reorder-list > .insert { inset: auto 8px 0; }
+  .insert[data-over] { gap: 6px; }
+  .insert[data-over]::before { content: ""; height: 2px; flex: 1; background: var(--colorBrandStroke1); }
+  .insert[data-over]::after { content: "挿入位置"; }
+  .snap-grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px;
+    border: 1px solid var(--colorNeutralStrokeAccessible); background: var(--colorNeutralStrokeAccessible);
+    border-radius: var(--radius); padding: 1px;
+  }
+  .cell { min-height: 62px; display: grid; align-content: center; padding: 5px; border-color: transparent; border-radius: 0; }
+  .cell[data-over] { border-color: var(--colorBrandStroke1); }
+  [data-grid-card] { padding-inline: 5px; justify-content: center; }
+  [data-grid-card] .icon { display: none; }
+  .file-demo { display: grid; gap: 10px; }
+  .file-demo [data-grab] { width: min(100%, 230px); }
+  .file-drop {
+    display: grid; justify-items: center; align-content: center; gap: 5px;
+    min-height: 136px; text-align: center; border-color: var(--colorNeutralStrokeAccessible);
+  }
+  .file-drop > .label { margin: 0; }
+  .file-drop[data-over] { border-color: var(--colorBrandStroke1); }
+  .file-drop button { font-size: .875rem; }
+  .scroll-box {
+    max-height: 178px; overflow-y: auto; overscroll-behavior: contain;
+    scrollbar-gutter: stable; background: var(--colorNeutralBackground1);
+    border-radius: var(--radius); border: 1px solid var(--colorNeutralStrokeAccessible);
+    padding: 8px;
+  }
+  .scroll-row { display: block; padding: 9px 10px; border-bottom: 1px solid var(--colorNeutralStroke2); }
+  .scroll-row:last-child { border: 0; }
+  .scroll-row[data-over] { outline: 1px solid var(--colorBrandStroke1); outline-offset: -1px; }
+  .scroll-source { margin-bottom: 8px; }
+  .resize-bed, .marquee {
+    position: relative; height: 194px; border: 1px dashed var(--colorNeutralStrokeAccessible);
+    border-radius: var(--radius); padding: 10px;
+  }
+  .resizable {
+    position: relative; width: 56%; max-width: 100%; height: 104px;
+    align-content: start; box-shadow: var(--shadow4);
+  }
+  .resize-handle {
+    position: absolute; inset: auto 0 0 auto; width: 34px; height: 34px;
+    color: var(--colorNeutralStrokeAccessible); cursor: nwse-resize;
+  }
+  .resize-handle::before,
+  .resize-handle::after {
+    content: ""; position: absolute; right: 2px; bottom: 9px; width: 14px;
+    border-top: 1px solid currentColor; transform: rotate(-45deg); pointer-events: none;
+  }
+  .resize-handle::after { bottom: 6px; width: 8px; }
+  .marquee { display: grid; place-content: center; touch-action: none; user-select: none; }
+  .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  .tile { position: relative; min-height: 48px; display: grid; place-items: center; text-align: center; padding: 5px; }
+  .tile > .icon { visibility: hidden; position: absolute; inset: 2px auto auto 4px; }
+  .tile > .icon, .tile > .icon svg { width: 13px; height: 13px; }
+  .tile.is-selected > .icon { visibility: visible; }
+  .selection-box {
+    position: absolute; pointer-events: none; border: 1px dashed var(--colorBrandStroke1);
+    background: color-mix(in srgb, var(--colorBrandBackground2) 45%, transparent);
+  }
+  .momentum { height: 182px; cursor: grab; touch-action: none; user-select: none; }
+  .photo .item { min-height: 86px; }
+  .check-item:has(input:checked) { border-color: var(--colorBrandStroke1); }
+  .check-item:not(:has(input:checked)) { cursor: default; }
+  .member-checkbox {
+    position: relative; display: grid; place-items: center; flex: 0 0 17px;
+  }
+  .member-checkbox input {
+    appearance: none; margin: 0;
+    border: 1px solid var(--colorNeutralStrokeAccessible);
+    border-radius: var(--radius); background: var(--colorNeutralBackground1);
+  }
+  .member-checkbox input:checked {
+    background: var(--colorBrandBackground); border-color: var(--colorBrandBackground);
+  }
+  .member-checkbox .icon {
+    visibility: hidden; position: absolute; pointer-events: none; color: var(--colorNeutralForegroundOnBrand);
+  }
+  .member-checkbox .icon, .member-checkbox .icon svg { width: 13px; height: 13px; }
+  .member-checkbox input:checked + .icon { visibility: visible; }
+  .app-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 112px));
+    justify-content: center; gap: 20px; padding: 12px;
+  }
+  .app-slot { min-width: 0; min-height: 105px; border: 1px solid transparent; border-radius: var(--radius); }
+  .app-tile {
+    display: grid; justify-items: center; align-content: center; text-align: center;
+    min-height: 100px; gap: 8px; color: var(--colorNeutralForeground1); font-size: .875rem;
+  }
+  .app-icon {
+    display: grid; place-items: center; width: 56px; height: 56px; border-radius: var(--radius-surface);
+    border: 1px solid var(--colorNeutralStroke2); background: var(--colorNeutralBackground1); box-shadow: var(--shadow4);
+  }
+  .app-icon .icon, .app-icon .icon svg { width: 22px; height: 22px; }
+  .folder-icons {
+    grid-template-columns: repeat(2, 1fr); gap: 3px; padding: 6px;
+    color: var(--colorBrandForeground2); background: var(--colorBrandBackground2); border-color: var(--colorBrandStroke1);
+  }
+  .folder-icons .icon, .folder-icons .icon svg { width: 15px; height: 15px; }
+  .ghost { pointer-events: none; position: absolute; z-index: 2; top: 0; left: 0; }
+  .ghost > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ghost .item, .ghost .app-icon { box-shadow: var(--shadow8); }
+  .actions { margin-top: 12px; }
+  .actions button, .actions select { font-size: .875rem; }
+  .actions label { display: inline-flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: .875rem; }
+  #interaction-status {
+    margin-top: 12px; padding: 8px 10px; border-radius: var(--radius);
+    color: var(--colorBrandForeground2); background: var(--colorBrandBackground2);
+    font-size: .875rem; overflow-wrap: anywhere;
+  }
+  .pager { justify-content: space-between; margin-top: 16px; }
+  footer { margin-top: 18px; font-size: .875rem; }
+  @media (max-width: 740px) {
+    .frame { width: calc(100% - 28px); }
+    main { padding-top: 22px; }
+    .layout { display: block; margin-top: 16px; }
+    .catalog { display: none; }
+    .mobile-picker { display: grid; gap: 3px; margin-bottom: 12px; font-size: .875rem; }
+    .mobile-picker select { width: 100%; min-width: 0; }
+    .pair, .columns { gap: 8px; }
+    .panel, .target { padding: 7px; }
+    .cell { padding: 2px; }
+  }
+  @media (forced-colors: active) {
+    .panel, .target, .player, .catalog, #stage, .item, .app-icon { border-color: CanvasText; }
+    [data-over], .is-selected, .lifted, .selection-box { outline: 2px solid Highlight; outline-offset: -2px; }
+    .insert[data-over]::before { forced-color-adjust: none; background: Highlight; }
+    .member-checkbox input:checked {
+      forced-color-adjust: none; background: Highlight; border-color: Highlight;
+    }
+    .member-checkbox input:checked + .icon {
+      forced-color-adjust: none; color: HighlightText;
+    }
+    .catalog [aria-current="true"], .phase [aria-pressed="true"] { outline: 1px solid Highlight; outline-offset: -2px; }
+    button.primary { border-color: ButtonText; }
+  }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="frame">
+    <strong>Fluent 2 作例</strong>
+    <label for="theme">テーマ
+      <select id="theme"><option value="system">システム</option><option value="light">ライト</option><option value="dark">ダーク</option></select>
+    </label>
+  </div>
+</header>
+<main class="frame">
+  <header class="intro">
+    <h1>ドラッグ操作の16作例</h1>
+    <p>作例を選んで再生するか、自分でドラッグして挙動を確かめられます。</p>
+  </header>
+  <div class="layout">
+    <nav class="catalog" aria-label="作例一覧">
+      <h2>作例一覧</h2>
+      <ol id="examples"></ol>
+    </nav>
+    <div>
+      <label class="mobile-picker" for="picker">作例<select id="picker"></select></label>
+      <section class="player" aria-labelledby="example-title">
+        <header class="player-head">
+          <div><div id="position"></div><h2 id="example-title"></h2></div>
+          <div class="transport">
+            <label for="still"><input id="still" type="checkbox">動きなし</label>
+            <button class="primary" type="button" id="play">再生</button>
+            <button type="button" id="stop" disabled>停止</button>
+          </div>
+        </header>
+        <p id="description"></p>
+        <div class="phase" role="group" aria-label="表示する段階">
+          <button type="button" data-phase="start">開始前</button>
+          <button type="button" data-phase="middle">操作中</button>
+          <button type="button" data-phase="end">操作後</button>
+        </div>
+        <div id="stage" role="region" aria-label="操作プレビュー"></div>
+        <div class="actions" id="actions" role="group" aria-label="ドラッグ以外の操作"></div>
+        <p id="interaction-status" role="status" aria-atomic="true"></p>
+        <div class="pager">
+          <button type="button" id="previous">前の作例</button>
+          <button type="button" id="next">次の作例</button>
+        </div>
+      </section>
+    </div>
+  </div>
+  <footer><a href="https://x.com/UT_Codex/status/2127918634324635872/video/1">参照動画「ドラッグが気持ちよくなる動き16選」</a></footer>
+</main>
+<script>
+"use strict";
+
+
+/* Fluent System Icons, @fluentui/svg-icons 1.1.345 (16 px Regular).
+ * https://github.com/microsoft/fluentui-system-icons
+ * MIT License
+ * Copyright (c) 2020 Microsoft Corporation
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+const icons = {
+  grip: 'M6 5a1 1 0 1 0 0-2 1 1 0 0 0 0 2m0 4a1 1 0 1 0 0-2 1 1 0 0 0 0 2m1 3a1 1 0 1 1-2 0 1 1 0 0 1 2 0m3-7a1 1 0 1 0 0-2 1 1 0 0 0 0 2m1 3a1 1 0 1 1-2 0 1 1 0 0 1 2 0m-1 5a1 1 0 1 0 0-2 1 1 0 0 0 0 2', // re_order_dots_vertical_16_regular.svg
+  file: 'M5 1a2 2 0 0 0-2 2v10c0 1.1.9 2 2 2h6a2 2 0 0 0 2-2V5.41c0-.4-.16-.78-.44-1.06L9.65 1.44A1.5 1.5 0 0 0 8.59 1zM4 3a1 1 0 0 1 1-1h3v2.5C8 5.33 8.67 6 9.5 6H12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zm7.8 2H9.5a.5.5 0 0 1-.5-.5V2.2z', // document_16_regular.svg
+  calendar: 'M5.25 9a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5M6 10.75a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0M8 9a.75.75 0 1 0 0-1.5A.75.75 0 0 0 8 9m.75 1.75a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0m2-1.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5M14 4.5A2.5 2.5 0 0 0 11.5 2h-7A2.5 2.5 0 0 0 2 4.5v7A2.5 2.5 0 0 0 4.5 14h7a2.5 2.5 0 0 0 2.5-2.5zM3 6h10v5.5c0 .83-.67 1.5-1.5 1.5h-7A1.5 1.5 0 0 1 3 11.5zm1.5-3h7c.83 0 1.5.67 1.5 1.5V5H3v-.5C3 3.67 3.67 3 4.5 3', // calendar_16_regular.svg
+  upload: 'M3.5 2a.5.5 0 0 0 0 1h9a.5.5 0 0 0 0-1zm4.85 2.15a.5.5 0 0 0-.7 0l-3.5 3.5a.5.5 0 1 0 .7.7L7.5 5.71v7.79a.5.5 0 0 0 1 0V5.7l2.65 2.65a.5.5 0 0 0 .7-.7z', // arrow_upload_16_regular.svg
+  trash: 'M7 3h2a1 1 0 0 0-2 0M6 3a2 2 0 1 1 4 0h4a.5.5 0 0 1 0 1h-.56l-1.2 8.84A2.5 2.5 0 0 1 9.74 15h-3.5a2.5 2.5 0 0 1-2.48-2.16L2.57 4H2a.5.5 0 0 1 0-1zm1 3.5a.5.5 0 0 0-1 0v5a.5.5 0 0 0 1 0zM9.5 6c.28 0 .5.22.5.5v5a.5.5 0 0 1-1 0v-5c0-.28.22-.5.5-.5m-4.74 6.7c.1.75.74 1.3 1.49 1.3h3.5a1.5 1.5 0 0 0 1.5-1.3L12.42 4H3.57z', // delete_16_regular.svg
+  photo: 'M11.5 5.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0M2 4.5A2.5 2.5 0 0 1 4.5 2h7A2.5 2.5 0 0 1 14 4.5v7a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 2 11.5zM4.5 3C3.67 3 3 3.67 3 4.5v7q0 .35.15.65L6.8 8.49a1.7 1.7 0 0 1 2.4 0l3.65 3.66q.15-.3.15-.65v-7c0-.83-.67-1.5-1.5-1.5zm7.65 9.85L8.5 9.2a.7.7 0 0 0-1 0l-3.65 3.65q.3.15.65.15h7q.35 0 .65-.15', // image_16_regular.svg
+  checkmark: 'M13.86 3.66a.5.5 0 0 1-.02.7l-7.93 7.48a.6.6 0 0 1-.84-.02L2.4 9.1a.5.5 0 0 1 .72-.7l2.4 2.44 7.65-7.2a.5.5 0 0 1 .7.02', // checkmark_16_regular.svg
+};
+const icon = name => `<span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor" focusable="false"><path d="${icons[name]}"></path></svg></span>`;
+const card = (id, label, { detail = "", symbol = "grip", attributes = "" } = {}) =>
+  `<div class="item" data-item="${id}" data-grab="${id}" ${attributes}>
+      ${icon(symbol)}<span class="text"><strong>${label}</strong>${detail ? `<small>${detail}</small>` : ""}</span>
+    </div>`;
+const box = (id, label, content = "", classes = "", empty = "空き") =>
+  `<div class="target ${classes}" data-drop="${id}" data-name="${label}">
+      <span class="label">${label}</span><div data-seat data-empty="${empty}">${content}</div>
+    </div>`;
+const insert = (id, name) => `<div class="insert" data-drop="${id}" data-name="${name}" aria-hidden="true"></div>`;
+const action = (label, value = "apply", target = "") =>
+  `<button type="button" data-action="${value}" data-to="${target}">${label}</button>`;
+const destination = (label, options) =>
+  `<label>${label}<select data-destination>${options.map(([id, text]) =>
+    `<option value="${id}">${text}</option>`).join("")}</select></label>${action("移動") }`;
+const scene = (content, narrow = false) => `<div class="scene${narrow ? " narrow" : ""}">${content}</div>`;
+const scrollRows = (prefix, drop = false) => Array.from({length: 14}, (_, index) => {
+  const number = index + 1;
+  const label = `${prefix} ${String(number).padStart(2, "0")}`;
+  return `<div class="scroll-row" ${drop ? `data-drop="row-${number}" data-name="${label}"` : ""}>${label}</div>`;
+}).join("");
+
+const examples = [
+  {
+    title: "カンバンボード",
+    description: "「点検写真を確認」を隣の列へドラッグし、タスクの状態を変えます。",
+    from: "task", to: "doing", effect: "move",
+    middle: "移動先を表示中。ここで離すと状態が「進行中」に変わります。",
+    build: () => scene(`<div class="columns">
+      ${box("todo", "未着手", card("task", "点検写真を確認", {detail:"設備点検"}), "lane", "タスクなし")}
+      ${box("doing", "進行中", "", "lane", "ここに移動")}
+    </div>`),
+    controls: () => action("進行中へ移動", "apply", "doing") + action("未着手へ移動", "apply", "todo")
+  },
+  {
+    title: "持ち上げ",
+    description: "カードをつかむと影が強くなり、運んでいる対象が分かります。",
+    from: "lift-card", to: "lift-zone", effect: "lift",
+    middle: "カードを持ち上げています。影と枠が持ち上げの目印です。",
+    build: () => scene(box("lift-zone", "点検リスト", card("lift-card", "5階の設備を確認"), "lane"), true),
+    controls: () => action("持ち上げる", "lift") + action("下ろす", "rest")
+  },
+  {
+    title: "プレースホルダー",
+    description: "ファイルを運んでいる間、元の場所に点線の枠を残します。",
+    from: "note", to: "review", effect: "move",
+    middle: "点線が移動元です。移動元とドロップ先を同じアクセント色で示します。",
+    build: () => scene(`<div class="pair">
+      ${box("draft", "下書き", card("note", "点検メモ", {symbol:"file", attributes:"data-placeholder"}), "lane")}
+      ${box("review", "レビュー待ち", "", "lane", "ここに移動")}
+    </div>`),
+    controls: () => action("レビュー待ちへ移動", "apply", "review") + action("下書きへ戻す", "apply", "draft")
+  },
+  {
+    title: "挿入位置の線",
+    description: "「月次報告」を行の間へ移動します。入る位置に線が出ます。",
+    from: "report", to: "before-b", effect: "insert",
+    middle: "挿入位置は「設備一覧」と「改善提案」の間です。",
+    build: () => scene(`<div class="panel reorder-list">
+      <div class="reorder-row">${insert("before-a", "設備一覧の前")}<div class="item">設備一覧</div></div>
+      <div class="reorder-row">${insert("before-b", "改善提案の前")}<div class="item">改善提案</div></div>
+      <div class="reorder-row">${card("report", "月次報告")}</div>
+      ${insert("last", "一覧の末尾")}
+    </div>`, true),
+    controls: () => destination("挿入先", [["before-b", "改善提案の前"], ["before-a", "設備一覧の前"], ["last", "一覧の末尾"]])
+  },
+  {
+    title: "スナップ",
+    description: "カードをグリッドの中で自由に動かせます。離すと最も近いセルの中央にそろいます。",
+    from: "grid-card", to: "cell-6", effect: "snap",
+    middle: "ポインターに追従するカードと、離したときに吸着する最寄りのセルを表示しています。",
+    build: () => scene(`<div class="snap-grid">${Array.from({length:9}, (_, index) =>
+      `<div class="target cell" data-drop="cell-${index + 1}" data-name="マス ${index + 1}">
+        <div data-seat data-empty="${index + 1}">${index === 0 ? card("grid-card", "メモ", {attributes:"data-grid-card"}) : ""}</div>
+      </div>`).join("")}</div>`, true),
+    controls: () => destination("移動先", [6, 1, 2, 3, 4, 5, 7, 8, 9].map(number => [`cell-${number}`, `マス ${number}`]))
+  },
+  {
+    title: "ドロップゾーン",
+    description: "「修理依頼」を受付枠に重ねると、置ける範囲を枠とラベルで示します。",
+    from: "repair", to: "intake", effect: "move",
+    middle: "「受付」にドロップできます。実際の受付範囲だけを強調しています。",
+    build: () => scene(`<div class="pair">
+      ${box("outbox", "未提出", card("repair", "修理依頼"), "lane")}
+      <div class="target drop-box" data-drop="intake" data-name="受付">
+        <strong class="label">受付</strong><div data-seat data-empty="この枠にドロップ"></div>
+        <span class="drop-note" data-drop-hint hidden>ここに置けます</span>
+      </div>
+    </div>`),
+    controls: () => action("受付へ移動", "apply", "intake") + action("未提出へ戻す", "apply", "outbox")
+  },
+  {
+    title: "ファイルドロップ",
+    description: "ファイルをアップロード枠にドロップすると、一覧の先頭に追加します。",
+    from: "sample-file", to: "file-zone", effect: "file",
+    middle: "ファイルを受け付けるアップロード枠を強調しています。",
+    build: () => scene(`<div class="file-demo">
+      ${card("sample-file", "点検写真.jpg", {detail:"見本ファイル", symbol:"file"})}
+      <div class="target drop-box file-drop" data-drop="file-zone" data-name="アップロード枠">
+        ${icon("upload")}<strong class="label">ファイルをここにドロップ</strong>
+        ${action("ファイルを選ぶ", "choose-file")}
+      </div>
+      <div class="panel"><strong class="label">ファイル一覧</strong>
+        <div class="stack" data-files><div class="item">設備一覧.pdf</div></div>
+      </div>
+    </div>`, true),
+    controls: () => action("見本を追加") + '<input type="file" id="files" multiple hidden>'
+  },
+  {
+    title: "元の位置へ戻る",
+    description: "「点検メモ」を置けない場所で離すと、元の位置に戻ります。",
+    from: "return-card", to: "invalid", effect: "return",
+    middle: "この範囲には置けません。離すと元の位置に戻ります。",
+    build: () => scene(`<div class="pair">
+      ${box("return-seat", "元の場所", card("return-card", "点検メモ"), "lane")}
+      <div class="target invalid" data-drop="invalid" data-name="ドロップできない範囲">
+        <strong class="label">ドロップできない範囲</strong><span class="drop-note">移動は取り消されます</span>
+      </div>
+    </div>`),
+    controls: () => action("無効なドロップを試す")
+  },
+  {
+    title: "複数選択の移動",
+    description: "チェックを付けた項目のどれかをつかむと、選んだ矩形が重なって一緒に動きます。",
+    from: "bundle-0", to: "bundle-zone", effect: "bundle",
+    middle: "チェックした項目を重ね、ひとまとめにして運んでいます。",
+    build: () => scene(`<div class="pair">
+      <div class="panel stack"><strong>点検写真</strong>
+        <div data-checks class="stack">${["入口", "機械室", "屋上", "倉庫"].map((name, index) =>
+          `<div class="item check-item" data-grab="bundle-${index}">
+            <span class="member-checkbox"><input type="checkbox" data-member aria-label="${name}" ${index < 3 ? "checked" : ""}>${icon("checkmark")}</span>
+            <span data-member-title>${name}</span></div>`).join("")}</div>
+      </div>
+      ${box("bundle-zone", "報告に含める", "", "drop-box", "選んだ項目をここに移動")}
+    </div>`),
+    controls: () => action("選択項目を移動")
+  },
+  {
+    title: "自動スクロール",
+    description: "「臨時点検」を持ったまま一覧の下端または上端に近づけると、一覧がスクロールします。",
+    from: "auto-card", to: "row-14", effect: "autoscroll",
+    middle: "一覧の下端に近づくと下へスクロールします。",
+    build: () => scene(`<div class="scroll-source">${card("auto-card", "臨時点検")}</div>
+      <div class="scroll-box" data-scroll tabindex="0" aria-label="点検一覧">${scrollRows("点検", true)}</div>`, true),
+    controls: () => destination("挿入先", Array.from({length:14}, (_, i) => {
+      const number = 14 - i;
+      return [`row-${number}`, `点検 ${String(number).padStart(2, "0")}の前`];
+    }))
+  },
+  {
+    title: "リサイズハンドル",
+    description: "プレビューの右下をドラッグし、幅と高さを変えます。",
+    from: "resize", effect: "resize",
+    middle: "右下のハンドルを引いて、幅と高さを変更しています。",
+    build: () => scene(`<div class="resize-bed" data-resize-bed>
+      <div class="panel resizable" data-size-panel>
+        <strong class="label">写真プレビュー</strong><span class="drop-note" data-size></span>
+        <span class="resize-handle" data-grab="resize" aria-hidden="true"></span>
+      </div>
+    </div>`, true),
+    controls: () => action("大きくする", "larger") + action("小さくする", "smaller")
+  },
+  {
+    title: "範囲選択",
+    description: "空いている位置からドラッグで囲み、囲みに触れた項目をまとめて選択します。",
+    from: "range", effect: "range",
+    middle: "点線の囲みに触れた項目にチェックが付きます。",
+    build: () => scene(`<div class="marquee" data-grab="range" role="group" aria-label="範囲選択エリア">
+      <div class="tiles">${["入口", "機械室", "屋上", "倉庫", "通路", "外壁"].map(name =>
+        `<button type="button" class="tile" data-tile aria-pressed="false">${icon("checkmark")}${name}</button>`).join("")}</div>
+    </div>`, true),
+    controls: () => action("すべて選択", "select-all") + action("選択を解除", "clear-selection")
+  },
+  {
+    title: "ドラッグで削除",
+    description: "「古い点検メモ」をゴミ箱にドロップします。削除後は元に戻せます。",
+    from: "trash-card", to: "trash", effect: "trash",
+    middle: "ゴミ箱に重なっています。ここで離すと見本を削除します。",
+    build: () => scene(`<div class="pair">
+      ${box("trash-origin", "点検メモ", card("trash-card", "古い点検メモ", {symbol:"file"}), "lane", "メモなし")}
+      <div class="target danger drop-box" data-drop="trash" data-name="ゴミ箱">
+        <strong class="label">${icon("trash")} ゴミ箱</strong><span class="drop-note">ここで離すと削除</span>
+      </div>
+    </div>`),
+    controls: () => action("削除") + '<button type="button" data-action="undo" disabled>元に戻す</button>'
+  },
+  {
+    title: "慣性スクロール",
+    description: "一覧をはじくと、手を離した後に少しだけ進んでから止まります。",
+    from: "momentum", effect: "momentum",
+    middle: "一覧がポインターに追従しています。通常表示では、離すと短く減速します。",
+    build: () => scene(`<div class="scroll-box momentum" data-scroll data-grab="momentum" tabindex="0" aria-label="資料一覧">
+      ${scrollRows("点検資料")}
+    </div>`, true),
+    controls: () => action("上へスクロール", "scroll-up") + action("下へスクロール", "scroll-down")
+  },
+  {
+    title: "グループ化",
+    description: "「予定」のアイコンを「メモ」に重ねて少し待つと、自動でフォルダーができます。",
+    from: "calendar-app", to: "group", effect: "group",
+    middle: "「メモ」に重なっています。この位置で待つとフォルダーができます。",
+    build: () => scene(`<div class="app-grid">
+      <div class="app-slot" data-drop="group-origin"><div data-seat>
+        <div class="app-tile" data-grab="calendar-app">
+          <span class="app-icon">${icon("calendar")}</span><strong>予定</strong>
+        </div>
+      </div></div>
+      <div class="app-slot" data-drop="group" data-name="仕事フォルダー">
+        <div data-seat>
+          <div class="app-tile" data-group-app>
+            <span class="app-icon">${icon("file")}</span><strong>メモ</strong>
+          </div>
+          <div class="app-tile" data-folder hidden>
+            <span class="app-icon folder-icons">${icon("calendar")}${icon("file")}</span><strong>仕事</strong>
+          </div>
+        </div>
+      </div>
+    </div>`, true),
+    controls: () => action("予定とメモをまとめる") + action("グループを解除", "ungroup")
+  },
+  {
+    title: "入れ替え",
+    description: "写真をもう一方の枠へドラッグし、2枚の位置を交換します。",
+    from: "left-photo", to: "right-seat", effect: "swap",
+    middle: "ここで離すと、写真は2枚の位置を交換します。",
+    build: () => scene(`<div class="pair photo">
+      ${box("left-seat", "左", card("left-photo", "海辺の写真", {symbol:"photo"}), "lane")}
+      ${box("right-seat", "右", card("right-photo", "山道の写真", {symbol:"photo"}), "lane")}
+    </div>`),
+    controls: () => action("2枚を入れ替える")
+  }
+];
+
+const $ = selector => document.querySelector(selector);
+const stage = $("#stage");
+const controls = $("#actions");
+const feedback = $("#interaction-status");
+const playButton = $("#play");
+const stopButton = $("#stop");
+const stillSwitch = $("#still");
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const phaseButtons = [...document.querySelectorAll("[data-phase]")];
+const picker = $("#picker");
+const catalog = $("#examples");
+let current = 0;
+let playback;
+let pointer;
+let frozen;
+let dragFrame = 0;
+let inertia;
+let suppressClick = false;
+const endings = new Set();
+
+const currentExample = () => examples[current];
+const motionOff = () => stillSwitch.checked || reducedMotion.matches;
+const status = text => { feedback.textContent = text; };
+const item = id => stage.querySelector(`[data-grab="${id}"]`);
+const spot = id => stage.querySelector(`[data-drop="${id}"]`);
+const seat = id => spot(id)?.querySelector("[data-seat]");
+const scrollBox = () => stage.querySelector("[data-scroll]");
+const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+const pointAt = (rect, x = .5, y = .5) => ({x:rect.left + rect.width*x, y:rect.top + rect.height*y});
+const center = element => pointAt(element.getBoundingClientRect());
+const pointFrom = event => ({x:event.clientX, y:event.clientY});
+const token = name => getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim();
+const duration = name => Number.parseFloat(token(name));
+
+function phase(name) {
+  stage.dataset.phase = name;
+  for (const button of phaseButtons) button.setAttribute("aria-pressed", button.dataset.phase === name);
+}
+
+function transport(playing) {
+  playButton.textContent = playing ? "最初から再生" : "再生";
+  const restoreFocus = !playing && document.activeElement === stopButton;
+  stopButton.disabled = !playing;
+  if (restoreFocus) playButton.focus();
+}
+
+function renderStart() {
+  const example = currentExample();
+  stage.innerHTML = example.build();
+  controls.innerHTML = example.controls();
+  if (example.effect === "resize") describeSize();
+  phase("start");
+  status("開始前の状態です。");
+}
+
+function describeSize() {
+  const rect = stage.querySelector("[data-size-panel]").getBoundingClientRect();
+  const width = Math.round(rect.width);
+  const height = Math.round(rect.height);
+  stage.querySelector("[data-size]").textContent = `${width} × ${height} px`;
+  return `幅 ${width} px、高さ ${height} px`;
+}
+
+function sizePanel(width, height) {
+  const panel = stage.querySelector("[data-size-panel]");
+  const bed = stage.querySelector("[data-resize-bed]");
+  panel.style.width = `${clamp(width, 108, bed.clientWidth - 20)}px`;
+  panel.style.height = `${clamp(height, 87, bed.clientHeight - 20)}px`;
+  return describeSize();
+}
+
+function selectTiles(test) {
+  let count = 0;
+  for (const tile of stage.querySelectorAll("[data-tile]")) {
+    const selected = test(tile);
+    count += Number(selected);
+    tile.classList.toggle("is-selected", selected);
+    tile.setAttribute("aria-pressed", selected);
+  }
+  return count;
+}
+
+function checkedMembers() {
+  return [...stage.querySelectorAll("[data-checks] [data-member]:checked")].map(input => input.closest(".check-item"));
+}
+
+function addFiles(names) {
+  if (names.length === 0) return "";
+  const entries = document.createDocumentFragment();
+  for (const name of names) {
+    const entry = document.createElement("div");
+    entry.className = "item";
+    entry.textContent = name;
+    entries.append(entry);
+  }
+  stage.querySelector("[data-files]").prepend(entries);
+  return `ファイル ${names.length} 件を一覧の先頭に追加しました。`;
+}
+
+function setLifted(source, raised) {
+  source.classList.toggle("lifted", raised);
+  return raised ? "カードを持ち上げました。" : "カードを下ろしました。";
+}
+
+function commit(example, source, target, {settle = true, offset, members} = {}) {
+  const name = target?.dataset.name;
+  switch (example.effect) {
+    case "lift":
+      return setLifted(source, !source.classList.contains("lifted"));
+    case "return":
+      return "ドロップできないため、カードを元の位置に戻しました。";
+    case "move":
+    case "snap":
+      target.querySelector("[data-seat]").append(source);
+      return `「${name}」に移動しました。`;
+    case "insert": {
+      const anchor = target.closest(".reorder-row") ?? target;
+      anchor.before(source.closest(".reorder-row"));
+      return `「${name}」に移動しました。`;
+    }
+    case "file":
+      return addFiles(["点検写真.jpg"]);
+    case "bundle": {
+      const selection = members ?? checkedMembers();
+      for (const member of selection) {
+        member.querySelector(".member-checkbox").remove();
+        member.removeAttribute("data-grab");
+        member.classList.remove("check-item");
+        target.querySelector("[data-seat]").append(member);
+      }
+      return `${selection.length} 件の項目を「報告に含める」に移動しました。`;
+    }
+    case "autoscroll":
+      target.before(source);
+      return `「${name}」の前に挿入しました。`;
+    case "trash":
+      source.hidden = true;
+      controls.querySelector('[data-action="apply"]').disabled = true;
+      controls.querySelector('[data-action="undo"]').disabled = false;
+      return "「古い点検メモ」を削除しました。「元に戻す」で復元できます。";
+    case "group": {
+      const folder = target.querySelector("[data-folder]");
+      target.querySelector("[data-seat]").append(source);
+      source.hidden = true;
+      target.querySelector("[data-group-app]").hidden = true;
+      folder.hidden = false;
+      if (settle) animate(folder, [{opacity:0}, {opacity:1}], {
+        duration:duration("durationNormal"), easing:token("curveEasyEase")
+      });
+      return "「予定」と「メモ」を仕事フォルダーにまとめました。";
+    }
+    case "swap": {
+      const origin = source.parentElement;
+      const destinationSeat = target.querySelector("[data-seat]");
+      if (origin === destinationSeat) return "写真は同じ位置にあります。";
+      const neighbor = destinationSeat.firstElementChild;
+      const sourceStart = offset ?? source.getBoundingClientRect();
+      const neighborStart = neighbor.getBoundingClientRect();
+      origin.append(neighbor);
+      destinationSeat.append(source);
+      if (settle) {
+        land(source, sourceStart);
+        land(neighbor, neighborStart);
+      }
+      return "2枚の位置を交換しました。";
+    }
+  }
+}
+
+function setTarget(gesture, next) {
+  if (gesture.target === next) return;
+  clearTimeout(gesture.groupTimer);
+  gesture.target?.removeAttribute("data-over");
+  const oldHint = gesture.target?.querySelector("[data-drop-hint]");
+  if (oldHint) oldHint.hidden = true;
+  gesture.target = next;
+  if (next) {
+    next.dataset.over = "";
+    const newHint = next.querySelector("[data-drop-hint]");
+    if (newHint) newHint.hidden = false;
+    if (gesture.example.effect === "group" && pointer?.gesture === gesture) {
+      gesture.groupTimer = setTimeout(() => {
+        if (pointer?.gesture === gesture && gesture.target === next) {
+          finishPointerGesture(gesture);
+        }
+      }, duration("durationUltraSlow"));
+    }
+  }
+}
+
+function targetAt(point, gesture) {
+  if (gesture.example.effect === "group") {
+    const target = spot("group");
+    const moving = gesture.ghost.querySelector(".app-icon").getBoundingClientRect();
+    const resting = target.querySelector("[data-group-app] .app-icon").getBoundingClientRect();
+    const width = Math.max(0, Math.min(moving.right, resting.right) - Math.max(moving.left, resting.left));
+    const height = Math.max(0, Math.min(moving.bottom, resting.bottom) - Math.max(moving.top, resting.top));
+    return width * height >= resting.width * resting.height * .35 ? target : null;
+  }
+  const hit = document.elementsFromPoint(point.x, point.y).find(element => stage.contains(element));
+  if (gesture.example.effect === "snap" && hit?.closest(".snap-grid")) {
+    return [...stage.querySelectorAll(".cell")].reduce((nearest, cell) => {
+      const distance = element => {
+        const p = center(element);
+        return (p.x - point.x)**2 + (p.y - point.y)**2;
+      };
+      return distance(cell) < distance(nearest) ? cell : nearest;
+    });
+  }
+  const target = hit?.closest("[data-drop]");
+  const {effect, to} = gesture.example;
+  if (["file", "bundle", "trash"].includes(effect) && target?.dataset.drop !== to) return null;
+  return target ?? null;
+}
+
+function beginGesture(source, point) {
+  const example = currentExample();
+  const bounds = source.getBoundingClientRect();
+  const gesture = {
+    example, source, point, start:point, bounds, target:null,
+    previousPhase:stage.dataset.phase, velocity:0, movedAt:performance.now()
+  };
+  if (example.effect === "resize") {
+    gesture.initial = stage.querySelector("[data-size-panel]").getBoundingClientRect();
+  } else if (example.effect === "range") {
+    gesture.initial = [...stage.querySelectorAll('[data-tile][aria-pressed="true"]')];
+    gesture.rectangle = document.createElement("div");
+    gesture.rectangle.className = "selection-box";
+    gesture.rectangle.setAttribute("aria-hidden", "true");
+    source.append(gesture.rectangle);
+  } else if (example.effect === "momentum") {
+    gesture.startScroll = source.scrollTop;
+  } else {
+    const ghost = document.createElement("div");
+    ghost.className = "ghost";
+    ghost.inert = true;
+    ghost.setAttribute("aria-hidden", "true");
+    ghost.style.width = `${bounds.width}px`;
+    ghost.style.height = `${bounds.height}px`;
+    const members = example.effect === "bundle" ? checkedMembers() : [source];
+    const visualOrder = [source, ...members.filter(member => member !== source)];
+    for (const [index, member] of visualOrder.entries()) {
+      const copy = member.cloneNode(true);
+      for (const attribute of ["data-grab", "data-item", "data-placeholder", "data-held"]) copy.removeAttribute(attribute);
+      copy.style.zIndex = visualOrder.length - index;
+      copy.style.translate = `${index * 4}px ${index * 5}px`;
+      ghost.append(copy);
+    }
+    gesture.ghost = ghost;
+    gesture.members = members;
+    gesture.stackWidth = (visualOrder.length - 1) * 4;
+    stage.append(ghost);
+    if (source.hasAttribute("data-placeholder")) source.style.setProperty("--placeholder-height", `${bounds.height}px`);
+    for (const member of members) member.dataset.held = "";
+  }
+  phase("middle");
+  return gesture;
+}
+
+function sizeSelection(gesture, point, playbackFrame) {
+  const bounds = gesture.source.getBoundingClientRect();
+  const pointFrame = playbackFrame ?? bounds;
+  const startX = gesture.start.x - gesture.bounds.left;
+  const startY = gesture.start.y - gesture.bounds.top;
+  const x = point.x - pointFrame.left;
+  const y = point.y - pointFrame.top;
+  const left = clamp(Math.min(startX, x), 1, bounds.width - 1);
+  const right = clamp(Math.max(startX, x), 1, bounds.width - 1);
+  const top = clamp(Math.min(startY, y), 1, bounds.height - 1);
+  const bottom = clamp(Math.max(startY, y), 1, bounds.height - 1);
+  Object.assign(gesture.rectangle.style, {
+    left:`${left - 1}px`, top:`${top - 1}px`,
+    width:`${right - left}px`, height:`${bottom - top}px`
+  });
+  gesture.count = selectTiles(tile => {
+    const r = tile.getBoundingClientRect();
+    return r.left - bounds.left < right && r.right - bounds.left > left &&
+      r.top - bounds.top < bottom && r.bottom - bounds.top > top;
+  });
+}
+
+function moveGesture(gesture, point, trackVelocity = false) {
+  const dx = point.x - gesture.start.x;
+  const dy = point.y - gesture.start.y;
+  const {example, source} = gesture;
+  switch (example.effect) {
+    case "resize":
+      sizePanel(gesture.initial.width + dx, gesture.initial.height + dy);
+      break;
+    case "range":
+      sizeSelection(gesture, point);
+      break;
+    case "momentum": {
+      const now = performance.now();
+      if (trackVelocity) {
+        const change = gesture.point.y - point.y;
+        if (change !== 0) {
+          gesture.velocity = change / Math.max(8, now - gesture.movedAt);
+          gesture.movedAt = now;
+        }
+      }
+      source.scrollTop = gesture.startScroll - dy;
+      break;
+    }
+    default:
+      const stageBounds = stage.getBoundingClientRect();
+      gesture.offset = {
+        x:clamp(gesture.bounds.left + dx, stageBounds.left + 1, stageBounds.right - gesture.bounds.width - gesture.stackWidth - 1),
+        y:example.effect === "insert" ? point.y - gesture.bounds.height - 7 : gesture.bounds.top + dy
+      };
+      gesture.ghost.style.transform = ghostTransform(gesture.offset);
+      setTarget(gesture, targetAt(point, gesture));
+  }
+  gesture.point = point;
+}
+
+function clearGesture(gesture, restore = false, keepGhost = false) {
+  if (!gesture) return;
+  setTarget(gesture, null);
+  for (const member of gesture.members ?? []) member.removeAttribute("data-held");
+  gesture.source.style.removeProperty("--placeholder-height");
+  gesture.rectangle?.remove();
+  if (!keepGhost) gesture.ghost?.remove();
+  if (restore && gesture.initial) {
+    if (gesture.example.effect === "resize") sizePanel(gesture.initial.width, gesture.initial.height);
+    if (gesture.example.effect === "range") selectTiles(tile => gesture.initial.includes(tile));
+  }
+  if (restore && gesture.example.effect === "momentum") gesture.source.scrollTop = gesture.startScroll;
+}
+
+function cancelEffects() {
+  for (const effect of endings) {
+    effect.animation.cancel();
+    effect.cleanup();
+  }
+  endings.clear();
+}
+
+function animate(element, frames, timing, cleanup = () => {}) {
+  if (motionOff()) {
+    cleanup();
+    return;
+  }
+  const animation = element.animate(frames, timing);
+  const effect = {animation, cleanup};
+  endings.add(effect);
+  animation.finished.then(cleanup, () => {}).finally(() => endings.delete(effect));
+}
+
+function translatePoint(point) {
+  return `translate(${point.x}px, ${point.y}px)`;
+}
+
+function ghostTransform(point) {
+  const bounds = stage.getBoundingClientRect();
+  return translatePoint({x:point.x - bounds.left - stage.clientLeft, y:point.y - bounds.top - stage.clientTop});
+}
+
+function animateReturn(gesture) {
+  const ghost = gesture.ghost;
+  if (!gesture.offset) {
+    ghost.remove();
+    return;
+  }
+  const bounds = gesture.source.getBoundingClientRect();
+  animate(ghost, [
+    {transform:ghostTransform(gesture.offset)},
+    {transform:ghostTransform({x:bounds.left, y:bounds.top})}
+  ], {duration:duration("durationNormal"), easing:token("curveDecelerateMid"), fill:"forwards"}, () => ghost.remove());
+}
+
+function land(source, offset) {
+  if (!offset || source.hidden || motionOff()) return;
+  const bounds = source.getBoundingClientRect();
+  animate(source, [
+    {transform:translatePoint({x:offset.x - bounds.left, y:offset.y - bounds.top})},
+    {transform:translatePoint({x:0, y:0})}
+  ], {duration:duration("durationNormal"), easing:token("curveDecelerateMid")});
+}
+
+function walk(milliseconds, signal, update) {
+  return new Promise(resolve => {
+    let frame;
+    const finish = complete => {
+      cancelAnimationFrame(frame);
+      signal.removeEventListener("abort", abort);
+      resolve(complete);
+    };
+    const abort = () => finish(false);
+    if (signal.aborted) return finish(false);
+    signal.addEventListener("abort", abort, {once:true});
+    const start = performance.now();
+    const advance = timestamp => {
+      const progress = clamp((timestamp - start) / milliseconds, 0, 1);
+      update(progress);
+      if (progress === 1) finish(true);
+      else frame = requestAnimationFrame(advance);
+    };
+    frame = requestAnimationFrame(advance);
+  });
+}
+
+async function coast(element, velocity, parentSignal) {
+  inertia?.abort();
+  const controller = new AbortController();
+  inertia = controller;
+  const signal = parentSignal ? AbortSignal.any([parentSignal, controller.signal]) : controller.signal;
+  const start = element.scrollTop;
+  const maxScroll = element.scrollHeight - element.clientHeight;
+  const distance = clamp(start + velocity * 125, 0, maxScroll) - start;
+  if (!motionOff() && Math.abs(distance) > 2) {
+    await walk(duration("durationSlow"), signal, progress => {
+      element.scrollTop = start + distance * (1 - (1 - progress)**3);
+    });
+  }
+  if (inertia === controller) inertia = undefined;
+}
+
+function finishGesture(gesture, {settle = true} = {}) {
+  const {example, source, target} = gesture;
+  let message;
+  let result = "end";
+  if (example.effect === "resize") {
+    message = `${describeSize()}に変更しました。`;
+    clearGesture(gesture);
+  } else if (example.effect === "range") {
+    message = `${gesture.count ?? 0} 件を選択しました。`;
+    clearGesture(gesture);
+  } else if (example.effect === "momentum") {
+    message = "一覧の表示位置を移動しました。";
+    clearGesture(gesture);
+  } else {
+    const valid = target && example.effect !== "return";
+    const commitsDrop = valid || example.effect === "lift";
+    const returnGhost = settle && !motionOff() && !commitsDrop;
+    clearGesture(gesture, false, returnGhost);
+    if (commitsDrop) {
+      message = commit(example, source, target, {settle, offset:gesture.offset, members:gesture.members});
+      if (settle && ["move", "snap", "insert", "autoscroll"].includes(example.effect)) {
+        land(source, gesture.offset);
+      }
+    } else {
+      if (returnGhost) animateReturn(gesture);
+      message = "元の位置に戻しました。";
+    }
+    if (example.effect === "lift") result = source.classList.contains("lifted") ? "end" : "start";
+  }
+  phase(result);
+  status(message);
+}
+
+function demoPath(source, example) {
+  const bounds = source.getBoundingClientRect();
+  if (example.effect === "resize") {
+    const start = center(source);
+    const panel = stage.querySelector("[data-size-panel]").getBoundingClientRect();
+    const bed = stage.querySelector("[data-resize-bed]").getBoundingClientRect();
+    return [start, {x:start.x + Math.min(76, bed.right - panel.right - 10), y:start.y + 48}];
+  }
+  if (example.effect === "range") {
+    const tiles = stage.querySelectorAll("[data-tile]");
+    const first = tiles[0].getBoundingClientRect();
+    const second = tiles[1].getBoundingClientRect();
+    return [{x:first.left - 4, y:first.top - 4}, {x:second.right + 2, y:second.bottom - 1}];
+  }
+  if (example.effect === "momentum") return [pointAt(bounds, .5, .77), pointAt(bounds, .5, .2)];
+  if (example.effect === "lift") return [center(source), pointAt(bounds, .58, .18)];
+  if (example.effect === "autoscroll") {
+    const scrollBounds = scrollBox().getBoundingClientRect();
+    return [center(source), pointAt(scrollBounds, .58, .92)];
+  }
+  const target = spot(example.to);
+  if (example.effect === "snap") return [center(source), pointAt(target.getBoundingClientRect(), .72, .28)];
+  if (example.effect === "group") return [center(source), center(target.querySelector("[data-group-app] .app-icon"))];
+  return [center(source), center(target)];
+}
+
+function placeAtDemoTarget(gesture) {
+  const example = gesture.example;
+  if (example.effect === "autoscroll") {
+    const list = scrollBox();
+    list.scrollTop = list.scrollHeight;
+    moveGesture(gesture, center(spot(example.to)));
+  }
+  if (example.to) setTarget(gesture, spot(example.to));
+}
+
+function stopPointer(restore = true) {
+  cancelAnimationFrame(dragFrame);
+  dragFrame = 0;
+  if (!pointer) return;
+  const {id, gesture} = pointer;
+  pointer = undefined;
+  if (stage.hasPointerCapture(id)) stage.releasePointerCapture(id);
+  clearGesture(gesture, restore);
+}
+
+function stopMotion() {
+  playback?.controller.abort();
+  clearGesture(playback?.gesture, true);
+  playback = undefined;
+  inertia?.abort();
+  inertia = undefined;
+  cancelEffects();
+  clearGesture(frozen, true);
+  frozen = undefined;
+  stopPointer();
+  transport(false);
+}
+
+function stopPreview() {
+  if (!playback && !frozen) return;
+  const interruptedPreview = stage.dataset.phase === "middle";
+  stopMotion();
+  if (interruptedPreview) {
+    phase("start");
+    status("開始前の状態です。");
+  }
+}
+
+function showPhase(name) {
+  stopMotion();
+  renderStart();
+  if (name === "start") return;
+  const example = currentExample();
+  const source = item(example.from);
+  const [start, end] = demoPath(source, example);
+  const gesture = beginGesture(source, start);
+  moveGesture(gesture, end);
+  if (name === "middle") {
+    if (example.effect === "autoscroll") {
+      scrollBox().scrollTop = scrollBox().clientHeight * .65;
+      moveGesture(gesture, end);
+    }
+    if (example.to && example.effect !== "autoscroll") setTarget(gesture, spot(example.to));
+    frozen = gesture;
+    status(example.middle);
+    return;
+  }
+  placeAtDemoTarget(gesture);
+  if (example.effect === "momentum") source.scrollTop += 106;
+  finishGesture(gesture, {settle:false});
+}
+
+async function play() {
+  if (motionOff()) {
+    showPhase("end");
+    return;
+  }
+  stopMotion();
+  renderStart();
+  const example = currentExample();
+  const run = {controller:new AbortController(), gesture:undefined};
+  playback = run;
+  const signal = run.controller.signal;
+  transport(true);
+  status("再生中です。");
+  const source = item(example.from);
+  const [start, end] = demoPath(source, example);
+  const gesture = beginGesture(source, start);
+  run.gesture = gesture;
+  moveGesture(gesture, start);
+  if (gesture.ghost) {
+    animate(gesture.ghost, [{opacity:0}, {opacity:1}], {
+      duration:duration("durationNormal"), easing:token("curveEasyEase")
+    });
+  }
+  const pickup = duration("durationFaster");
+  if (!await walk(pickup, signal, () => {})) return;
+  const travel = example.effect === "momentum" ? duration("durationNormal") : 2 * duration("durationSlow");
+  if (!await walk(travel, signal, progress => {
+    const point = {x:start.x + (end.x-start.x)*progress, y:start.y + (end.y-start.y)*progress};
+    if (example.effect === "range") sizeSelection(gesture, point, gesture.bounds);
+    else moveGesture(gesture, point);
+  })) return;
+  if (example.effect === "autoscroll") {
+    const list = scrollBox();
+    const max = list.scrollHeight - list.clientHeight;
+    if (!await walk(2 * duration("durationSlow"), signal, progress => {
+      list.scrollTop = max * progress;
+      moveGesture(gesture, end);
+    })) return;
+    placeAtDemoTarget(gesture);
+  } else if (example.effect === "momentum") {
+    await coast(source, 1.1, signal);
+    if (signal.aborted) return;
+  } else {
+    if (example.to) setTarget(gesture, spot(example.to));
+    const hold = example.effect === "group" ? duration("durationUltraSlow") : pickup;
+    if (!await walk(hold, signal, () => {})) return;
+  }
+  finishGesture(gesture);
+  run.gesture = undefined;
+  await walk(duration("durationNormal"), signal, () => {});
+  if (signal.aborted) return;
+  playback = undefined;
+  transport(false);
+}
+
+function autoScroll(gesture) {
+  const list = scrollBox();
+  const box = list.getBoundingClientRect();
+  const {x, y} = gesture.point;
+  if (x >= box.left && x <= box.right && y >= box.top && y <= box.bottom) {
+    const edge = 34;
+    const down = Math.max(0, y - (box.bottom - edge));
+    const up = Math.max(0, (box.top + edge) - y);
+    if (up || down) {
+      list.scrollTop += (down - up) * .42;
+      setTarget(gesture, targetAt(gesture.point, gesture));
+    }
+  }
+  dragFrame = requestAnimationFrame(() => autoScroll(gesture));
+}
+
+stage.addEventListener("pointerdown", event => {
+  if (event.button !== 0 || !event.isPrimary || pointer) return;
+  suppressClick = false;
+  const source = event.target.closest("[data-grab]");
+  if (!source || event.target.closest("input")) return;
+  const example = currentExample();
+  if (example.effect === "bundle" && !source.querySelector("[data-member]").checked) {
+    status("チェックした矩形をつかんで移動します。");
+    return;
+  }
+  stopPreview();
+  inertia?.abort();
+  cancelEffects();
+  pointer = {id:event.pointerId, source, start:pointFrom(event), gesture:undefined};
+});
+
+window.addEventListener("pointermove", event => {
+  if (pointer?.id !== event.pointerId) return;
+  if (event.pointerType === "mouse" && (event.buttons & 1) === 0) {
+    cancelPointer();
+    return;
+  }
+  const point = pointFrom(event);
+  if (!pointer.gesture) {
+    const start = pointer.start;
+    if (Math.hypot(point.x - start.x, point.y - start.y) < 5) return;
+    pointer.gesture = beginGesture(pointer.source, start);
+    stage.setPointerCapture(event.pointerId);
+    if (pointer.gesture.example.effect === "autoscroll") autoScroll(pointer.gesture);
+    status("操作中です。");
+  }
+  moveGesture(pointer.gesture, point, true);
+});
+
+window.addEventListener("pointerup", event => {
+  if (pointer?.id !== event.pointerId) return;
+  const {gesture} = pointer;
+  if (!gesture) {
+    stopPointer(false);
+    return;
+  }
+  moveGesture(gesture, pointFrom(event));
+  finishPointerGesture(gesture);
+});
+
+function finishPointerGesture(gesture) {
+  const id = pointer.id;
+  suppressClick = true;
+  pointer = undefined;
+  cancelAnimationFrame(dragFrame);
+  dragFrame = 0;
+  if (stage.hasPointerCapture(id)) stage.releasePointerCapture(id);
+  finishGesture(gesture);
+  if (gesture.example.effect === "momentum" && performance.now() - gesture.movedAt < 100) {
+    void coast(gesture.source, gesture.velocity);
+  }
+}
+
+function cancelPointer() {
+  if (!pointer) return;
+  const {gesture} = pointer;
+  stopPointer();
+  if (gesture) {
+    phase(gesture.previousPhase);
+    status("操作を取り消しました。");
+  }
+}
+
+window.addEventListener("pointercancel", event => {
+  if (event.pointerId === pointer?.id) cancelPointer();
+});
+stage.addEventListener("lostpointercapture", event => {
+  if (event.pointerId === pointer?.id && event.buttons === 0) cancelPointer();
+});
+window.addEventListener("blur", cancelPointer);
+document.addEventListener("keydown", event => {
+  if (event.key !== "Escape") return;
+  if (pointer) cancelPointer();
+  else if (playback || frozen) showPhase("start");
+});
+
+stage.addEventListener("click", event => {
+  if (suppressClick && event.detail) {
+    suppressClick = false;
+    return;
+  }
+  if (event.target.closest('[data-action="choose-file"]')) {
+    stopPreview();
+    controls.querySelector("#files").click();
+    return;
+  }
+  const button = event.target.closest("[data-tile]");
+  if (!button) return;
+  stopMotion();
+  const count = selectTiles(tile => (tile.getAttribute("aria-pressed") === "true") !== (tile === button));
+  phase("end");
+  status(`${count} 件を選択しました。`);
+});
+
+stage.addEventListener("change", event => {
+  if (event.target.matches("[data-member]")) {
+    stopPreview();
+    status(`${checkedMembers().length} 件を選択中です。`);
+  }
+});
+
+function clearNativeDrop() {
+  spot("file-zone")?.removeAttribute("data-over");
+}
+
+function receivesFiles(event) {
+  return event.dataTransfer?.types.includes("Files");
+}
+
+document.addEventListener("dragover", event => {
+  if (!receivesFiles(event)) return;
+  event.preventDefault();
+  const target = spot("file-zone");
+  const inDropZone = target?.contains(event.target);
+  event.dataTransfer.dropEffect = inDropZone ? "copy" : "none";
+  target?.toggleAttribute("data-over", Boolean(inDropZone));
+});
+
+document.addEventListener("dragleave", event => {
+  const target = spot("file-zone");
+  if (target && !target.contains(event.relatedTarget)) clearNativeDrop();
+});
+
+document.addEventListener("drop", event => {
+  if (!receivesFiles(event)) return;
+  event.preventDefault();
+  clearNativeDrop();
+  if (!spot("file-zone")?.contains(event.target)) return;
+  stopMotion();
+  const message = addFiles([...event.dataTransfer.files].map(file => file.name));
+  if (message) {
+    phase("end");
+    status(message);
+  }
+});
+
+controls.addEventListener("change", event => {
+  if (event.target.id !== "files") return;
+  const names = [...event.target.files].map(file => file.name);
+  event.target.value = "";
+  if (names.length === 0) return;
+  stopMotion();
+  const message = addFiles(names);
+  if (message) {
+    phase("end");
+    status(message);
+  }
+});
+
+controls.addEventListener("click", event => {
+  const button = event.target.closest("[data-action]");
+  if (!button) return;
+  stopMotion();
+  const example = currentExample();
+  const source = item(example.from);
+  let message;
+  switch (button.dataset.action) {
+    case "lift":
+    case "rest":
+      message = setLifted(source, button.dataset.action === "lift");
+      break;
+    case "larger":
+    case "smaller": {
+      const bounds = stage.querySelector("[data-size-panel]").getBoundingClientRect();
+      const step = button.dataset.action === "larger" ? 1 : -1;
+      message = `${sizePanel(bounds.width + step * 24, bounds.height + step * 16)}に変更しました。`;
+      break;
+    }
+    case "select-all":
+    case "clear-selection":
+      message = `${selectTiles(() => button.dataset.action === "select-all")} 件を選択しました。`;
+      break;
+    case "scroll-up":
+    case "scroll-down": {
+      const box = scrollBox();
+      box.scrollTop += button.dataset.action === "scroll-up" ? -135 : 135;
+      message = "一覧の表示位置を移動しました。";
+      break;
+    }
+    case "undo":
+      source.hidden = false;
+      controls.querySelector('[data-action="apply"]').disabled = false;
+      button.disabled = true;
+      controls.querySelector('[data-action="apply"]').focus();
+      message = "「古い点検メモ」を元に戻しました。";
+      break;
+    case "ungroup":
+      seat("group-origin").append(source);
+      source.hidden = false;
+      stage.querySelector("[data-group-app]").hidden = false;
+      stage.querySelector("[data-folder]").hidden = true;
+      message = "アイコンを元の場所に戻しました。";
+      break;
+    default: {
+      const selected = controls.querySelector("[data-destination]");
+      let to = button.dataset.to || selected?.value || example.to;
+      if (example.effect === "swap") {
+        to = source.closest("[data-drop]").dataset.drop === "left-seat" ? "right-seat" : "left-seat";
+      }
+      if (example.effect === "bundle" && checkedMembers().length === 0) {
+        status("移動する項目を選択してください。");
+        return;
+      }
+      const target = spot(to);
+      message = commit(example, source, target);
+      if (example.effect === "autoscroll") {
+        scrollBox().scrollTop = target.offsetTop - scrollBox().offsetTop - 42;
+      }
+      if (example.effect === "trash") controls.querySelector('[data-action="undo"]').focus();
+    }
+  }
+  phase(button.dataset.action === "rest" ? "start" : "end");
+  status(message);
+});
+
+const formatNumber = index => String(index + 1).padStart(2, "0");
+const linkFor = index => `drag-${formatNumber(index)}`;
+const links = [];
+for (const [index, example] of examples.entries()) {
+  const li = document.createElement("li");
+  const link = document.createElement("a");
+  link.href = `#${linkFor(index)}`;
+  link.innerHTML = `<span>${formatNumber(index)}</span>${example.title}`;
+  links.push(link);
+  li.append(link);
+  catalog.append(li);
+  picker.add(new Option(`${formatNumber(index)}  ${example.title}`, index));
+}
+
+function activate(index) {
+  stopMotion();
+  current = index;
+  picker.value = index;
+  for (const [linkIndex, link] of links.entries()) {
+    if (linkIndex === index) link.setAttribute("aria-current", "true");
+    else link.removeAttribute("aria-current");
+  }
+  $("#position").textContent = `${formatNumber(index)} / ${examples.length}`;
+  $("#example-title").textContent = currentExample().title;
+  $("#description").textContent = currentExample().description;
+  $("#previous").disabled = index === 0;
+  $("#next").disabled = index === examples.length - 1;
+  renderStart();
+}
+
+function readHash() {
+  const index = examples.findIndex((_, i) => location.hash === `#${linkFor(i)}`);
+  activate(Math.max(0, index));
+}
+
+function goTo(index) {
+  if (index >= 0 && index < examples.length) location.hash = linkFor(index);
+}
+
+function updateMotion() {
+  if (!motionOff()) return;
+  if (playback) showPhase("end");
+  else {
+    inertia?.abort();
+    cancelEffects();
+  }
+}
+
+picker.addEventListener("change", () => goTo(Number(picker.value)));
+$("#previous").addEventListener("click", () => goTo(current - 1));
+$("#next").addEventListener("click", () => goTo(current + 1));
+$("#theme").addEventListener("change", event => { document.documentElement.dataset.theme = event.target.value; });
+for (const button of phaseButtons) button.addEventListener("click", () => showPhase(button.dataset.phase));
+playButton.addEventListener("click", play);
+stopButton.addEventListener("click", () => {
+  showPhase("start");
+  status("再生を停止しました。開始前の状態を表示しています。");
+});
+stillSwitch.addEventListener("change", updateMotion);
+reducedMotion.addEventListener("change", updateMotion);
+window.addEventListener("hashchange", readHash);
+window.addEventListener("resize", () => {
+  if (frozen) showPhase("middle");
+  if (currentExample().effect === "resize") describeSize();
+});
+readHash();
+</script>
+</body>
+</html>
