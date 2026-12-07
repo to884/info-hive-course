@@ -37,7 +37,7 @@ small{color:#385765}header small{color:#c5deda}summary{cursor:pointer;font-weigh
 <label>顧客数 <select name="customers" required><option value="">選択</option><option>1</option><option>2</option><option>3</option></select> 社</label>
 <label>請求書数 <select name="invoices" required><option value="">選択</option><option>1</option><option>2</option><option>3</option></select> 枚</label>
 <fieldset><legend>二つの件数が違う理由は？</legend><label><input type="radio" name="why" value="same" required> 同じ請求先の請求書が複数ある</label><label><input type="radio" name="why" value="term"> 年額契約は集計から除く</label></fieldset>
-<label>今回、訂正したのは？ <select name="layer" required><option value="">選択</option><option>契約の分類</option><option>期限超過の定義</option><option>台帳の個別の事実</option><option>顧客数の集計方法</option></select></label>
+<label>今回、訂正したのは？ <select name="layer" required><option value="">選択</option><option>契約の分類</option><option>連絡対象を決める条件</option><option>台帳の個別の事実</option><option>顧客数の集計方法</option></select></label>
 <button type="submit">報告を確認する</button></form><p class="reply" id="feedback" aria-live="polite"></p></section>
 <details><summary>この教材の根拠</summary><p>info-hive-dev の Wiki（参照記事の版 4675af4b、2026年12月7日確認）の次の箇所を参照しました。</p>
 <ul><li><a href="https://github.com/to884/info-hive-dev/blob/4675af4b5159e84b98af37c2a1d6cd734ed2ef85/wiki/concepts/タクソノミー・オントロジー・知識グラフ・セマンティックレイヤーの分担.md">タクソノミー・オントロジー・知識グラフ・セマンティックレイヤーの分担</a>の冒頭の表と「留意点」。四つの役割は記事の出典「Ontology vs Knowledge Graph vs Semantic Layer」の分類を使いました。</li><li><a href="https://github.com/to884/info-hive-dev/blob/4675af4b5159e84b98af37c2a1d6cd734ed2ef85/wiki/concepts/オントロジーと知識グラフの役割.md">オントロジーと知識グラフの役割</a>の冒頭の表と補足。請求先との関係を元の行で確かめる操作に使いました。</li></ul></details></main>
@@ -78,15 +78,17 @@ function drawSelection(items) {
   el('finding').textContent = hints.join(' ') +
     ' 選択した請求書は'+chosen.length+'枚、請求先は'+count+'社です。';
   el('toQuiz').disabled = !(proper && chosen.length === items.length);
+  if (el('toQuiz').disabled) {
+    el('challenge').hidden = true;
+    el('quiz').reset();
+    el('feedback').textContent = '';
+  }
   if (!el('toQuiz').disabled) {
     const predicted = new FormData(el('predict')).get('client');
     el('finding').textContent += predicted === '青葉社' ? ' 青葉社という予測と一致しました。' : ' 予測は「'+predicted+'」でした。白波社の請求は既に支払い済みなので、連絡先は青葉社です。';
   }
 }
 function renderRule() {
-  el('challenge').hidden = true;
-  el('quiz').reset();
-  el('feedback').textContent = '';
   const plans = bills.filter(b => el('plans').value === 'all' || b.plan === '月額 Pro');
   const items = plans.filter(b => el('rule').value === 'and' ? b.overdue && !b.paid : b.overdue || !b.paid);
   el('choices').replaceChildren();
@@ -119,7 +121,7 @@ el('quiz').onsubmit = event => {
   else if (a.get('customers') !== '2' || a.get('invoices') !== '3') message = '青葉社に2本、白波社に1本の線が届きます。線の本数と行き先の数を別々に数えましょう。';
   else if (a.get('why') !== 'same') message = '月額も年額も Pro に含まれます。A-01 と A-02 の請求先を見比べましょう。';
   else if (a.get('layer') !== '台帳の個別の事実') message = '判定条件や数え方は同じです。B-01 の支払状態がどこに記録されているかを確かめましょう。';
-  else message = '朝会メモ完成。青葉社と白波社の2社に連絡します。期限超過の未払い請求書は3枚です。同じ請求先をまとめて報告できました。';
+  else message = '朝会メモ完成。青葉社と白波社の2社に連絡します。期限超過の未払い請求書は3枚です。B-01 の訂正で知識グラフに載る個別の事実が変わりました。セマンティックレイヤーの集計方法は同じなので、A-01 と A-02 の請求先は合わせて一社と数えます。';
   el('feedback').textContent = message;
 };
 </script></html>
