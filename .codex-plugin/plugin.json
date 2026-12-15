@@ -1,6 +1,6 @@
 {
   "name": "course",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Wiki の知識をもとに、同梱の fluent2-html-replica を使って演習と修了クイズのある HTML 教材を作成する。",
   "author": { "name": "to884" },
   "skills": "./skills/",
